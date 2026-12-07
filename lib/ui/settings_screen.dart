@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/format.dart';
+import '../services/desktop_share.dart';
 import '../state/clock_controller.dart';
 import 'sheets.dart';
 import 'theme.dart';
@@ -191,6 +192,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: const Icon(Icons.satellite_alt),
                   label: Text(c.syncStatus == SyncStatus.syncing ? 'SYNCING…' : 'SYNC NOW'),
                   onPressed: c.syncStatus == SyncStatus.syncing ? null : () => c.syncUsno(),
+                ),
+              ),
+
+              _section('DESKTOP VERSION (EXCEL)'),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'The same scenario clock as an Excel workbook for the classroom computer and projector, '
+                  'with its own join QR code so this app can follow it. Windows Excel with macros enabled.',
+                  style: TextStyle(color: Palette.muted),
+                ),
+              ),
+              Builder(
+                builder: (btnContext) => Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: FilledButton.tonalIcon(
+                    icon: const Icon(Icons.ios_share),
+                    label: const Text('SHARE EXCEL WORKBOOK'),
+                    onPressed: () async {
+                      final box = btnContext.findRenderObject() as RenderBox?;
+                      final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await DesktopWorkbook.share(origin: origin);
+                      } catch (e) {
+                        messenger.showSnackBar(SnackBar(content: Text('Could not share the workbook: $e')));
+                      }
+                    },
+                  ),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
+                child: Text(
+                  'Email, Teams, Drive, Files… On the computer: right-click the file > Properties > Unblock, '
+                  'then open it and click Enable Content.',
+                  style: TextStyle(color: Palette.muted, fontSize: 12),
                 ),
               ),
 

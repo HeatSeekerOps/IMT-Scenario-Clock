@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../core/format.dart';
 import '../core/share_codec.dart';
+import '../services/desktop_share.dart';
 import '../state/clock_controller.dart';
 import 'theme.dart';
 
@@ -113,6 +114,23 @@ class ShareDrawer extends StatelessWidget {
                   icon: const Icon(Icons.fullscreen),
                   label: const Text('ENLARGE'),
                   onPressed: () => showBigQr(context, c),
+                ),
+                const SizedBox(height: 8),
+                Builder(
+                  builder: (btnContext) => TextButton.icon(
+                    icon: const Icon(Icons.table_chart_outlined),
+                    label: const Text('SEND EXCEL VERSION FOR THE CLASSROOM PC'),
+                    onPressed: () async {
+                      final box = btnContext.findRenderObject() as RenderBox?;
+                      final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await DesktopWorkbook.share(origin: origin);
+                      } catch (e) {
+                        messenger.showSnackBar(SnackBar(content: Text('Could not share the workbook: $e')));
+                      }
+                    },
+                  ),
                 ),
               ],
             ),

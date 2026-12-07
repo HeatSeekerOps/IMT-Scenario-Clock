@@ -15,6 +15,8 @@ dependencies:
   shared_preferences: ^2.3.0
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.0.0
+  share_plus: ^11.0.0
+  path_provider: ^2.1.0
 
 dev_dependencies:
   flutter_test:
@@ -23,3 +25,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/desktop/IMT-Scenario-Clock.xlsm

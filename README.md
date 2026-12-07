@@ -35,6 +35,10 @@ time synchronised to the US Naval Observatory master clock.
   `FOLLOWING LEAD · v12` line on their screen and rescan if it differs.
   Followers show the same code, so a coach's tablet in a breakout room can
   pass it on.
+- **Desktop version included** – the Excel workbook for the classroom PC is
+  bundled in the app: Setup → *Share Excel workbook* (or *Send Excel version*
+  in the JOIN panel) sends it by email, Teams, Drive or Files. It shows the
+  same join QR code, so phones can follow the classroom computer.
 - **Presentation mode** – full screen, screen kept awake, sized for a
   projector or TV (landscape) or a tablet (portrait). Tap any panel for its
   controls.
@@ -69,6 +73,8 @@ lib/state/     ClockController: state, persistence, alarm rescheduling, sync
 lib/ui/        display screen, action sheets, setup screen
 test/          unit tests
 tool/          platform setup scripts used by CI
+desktop/       Excel version: VBA sources and build scripts (see desktop/README.md)
+assets/        bundled Excel workbook
 ```
 
 ## Building
