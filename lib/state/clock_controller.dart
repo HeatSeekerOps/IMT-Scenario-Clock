@@ -6,10 +6,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/alarm_plan.dart';
 import '../core/clock_models.dart';
+import '../core/share_codec.dart';
 import '../services/alarm_service.dart';
 import '../services/ntp_service.dart';
 
 enum SyncStatus { notSynced, syncing, synced, failed }
+
+enum ClockRole { lead, follower }
+
+/// Result of scanning a lead's QR code.
+class JoinCheck {
+  const JoinCheck(this.decision, this.snapshot);
+  final JoinDecision decision;
+  final ShareSnapshot snapshot;
+}
 
 /// Holds all clock state, persists it, keeps OS alarms in step with it and
 /// repaints the UI several times a second.
@@ -36,6 +46,27 @@ class ClockController extends ChangeNotifier {
   int? syncedAtUs;
   int? syncAccuracyUs;
   String? syncMessage;
+
+  // ---- sharing ----
+  ClockRole role = ClockRole.lead;
+  String sessionId = '';
+
+  /// Revision of the shared state (lead increments it on every change).
+  int rev = 1;
+
+  /// When [rev] was made, on the lead's corrected clock.
+  int revIssuedUs = 0;
+
+  /// When this follower last scanned (corrected clock).
+  int? followedAtUs;
+
+  /// Device preference: show the join QR code on the display.
+  bool showShareQr = true;
+
+  String? _shareCodeCache;
+  int _shareCodeRev = -1;
+
+  bool get isFollower => role == ClockRole.follower;
 
   Timer? _ticker;
   Timer? _saveDebounce;
@@ -85,6 +116,12 @@ class ClockController extends ChangeNotifier {
             .toList();
         offsetUs = j['offsetUs'] as int? ?? 0;
         _idCounter = j['idCounter'] as int? ?? 100;
+        role = (j['role'] as String?) == 'follower' ? ClockRole.follower : ClockRole.lead;
+        sessionId = j['session'] as String? ?? newSessionId();
+        rev = j['rev'] as int? ?? 1;
+        revIssuedUs = j['revIssuedUs'] as int? ?? 0;
+        followedAtUs = j['followedAtUs'] as int?;
+        showShareQr = j['showShareQr'] as bool? ?? true;
         return;
       } catch (e) {
         debugPrint('Stored state unreadable, starting fresh: $e');
@@ -100,6 +137,10 @@ class ClockController extends ChangeNotifier {
     ];
     events = [];
     _idCounter = 100;
+    role = ClockRole.lead;
+    sessionId = newSessionId();
+    rev = 1;
+    revIssuedUs = DateTime.now().microsecondsSinceEpoch;
   }
 
   static int _min(num m) => (m * 60 * 1000000).round();
@@ -119,13 +160,24 @@ class ClockController extends ChangeNotifier {
           'events': events.map((e) => e.toJson()).toList(),
           'offsetUs': offsetUs,
           'idCounter': _idCounter,
+          'role': role.name,
+          'session': sessionId,
+          'rev': rev,
+          'revIssuedUs': revIssuedUs,
+          'followedAtUs': followedAtUs,
+          'showShareQr': showShareQr,
         }),
       );
     });
   }
 
-  /// Call after every state change.
-  void _changed() {
+  /// Call after every state change. [shared] changes give the lead a new
+  /// revision (and so a new QR code); device-local ones do not.
+  void _changed({bool shared = true}) {
+    if (shared && !isFollower) {
+      rev++;
+      revIssuedUs = nowUs;
+    }
     notifyListeners();
     _persist();
     unawaited(_reschedule());
@@ -151,27 +203,32 @@ class ClockController extends ChangeNotifier {
   // --------------------------------------------------------------- scenario
 
   void scenarioToggle() {
+    if (isFollower) return;
     scenario.toggle(nowUs);
     _changed();
   }
 
   void scenarioReset() {
+    if (isFollower) return;
     scenario.reset(settings.scenarioStart, nowUs);
     scenario.speed = settings.speed;
     _changed();
   }
 
   void scenarioJump(Duration by) {
+    if (isFollower) return;
     scenario.jump(by, nowUs);
     _changed();
   }
 
   void scenarioSetTime(DateTime t) {
+    if (isFollower) return;
     scenario.setTime(t, nowUs);
     _changed();
   }
 
   void setSpeed(double s) {
+    if (isFollower) return;
     scenario.setSpeed(s, nowUs);
     settings.speed = s;
     _changed();
@@ -180,11 +237,13 @@ class ClockController extends ChangeNotifier {
   // -------------------------------------------------------------- stopwatch
 
   void stopwatchToggle() {
+    if (isFollower) return;
     stopwatch.toggle(nowUs);
     _changed();
   }
 
   void stopwatchReset() {
+    if (isFollower) return;
     stopwatch.reset();
     _changed();
   }
@@ -192,16 +251,19 @@ class ClockController extends ChangeNotifier {
   // ----------------------------------------------------------------- timers
 
   void timerToggle(CountdownModel t) {
+    if (isFollower) return;
     t.toggle(nowUs);
     _changed();
   }
 
   void timerReset(CountdownModel t) {
+    if (isFollower) return;
     t.reset();
     _changed();
   }
 
   void timerEdit(CountdownModel t, {required String label, required Duration duration}) {
+    if (isFollower) return;
     t.label = label.trim().toUpperCase();
     t.setDuration(duration);
     if (t.state != RunState.ready) t.reset();
@@ -211,6 +273,7 @@ class ClockController extends ChangeNotifier {
   bool get canAddTimer => timers.length < maxTimers;
 
   void timerAdd({required String label, required Duration duration}) {
+    if (isFollower) return;
     if (!canAddTimer) return;
     timers.add(CountdownModel(
       id: _newId('t'),
@@ -221,6 +284,7 @@ class ClockController extends ChangeNotifier {
   }
 
   void timerRemove(CountdownModel t) {
+    if (isFollower) return;
     timers.remove(t);
     _changed();
   }
@@ -251,17 +315,20 @@ class ClockController extends ChangeNotifier {
   }
 
   void eventAdd(String label, DateTime at) {
+    if (isFollower) return;
     events.add(ScenarioEvent(id: _newId('e'), label: label.trim().toUpperCase(), at: at));
     _changed();
   }
 
   void eventUpdate(ScenarioEvent e, String label, DateTime at) {
+    if (isFollower) return;
     e.label = label.trim().toUpperCase();
     e.at = at;
     _changed();
   }
 
   void eventRemove(ScenarioEvent e) {
+    if (isFollower) return;
     events.remove(e);
     _changed();
   }
@@ -269,13 +336,23 @@ class ClockController extends ChangeNotifier {
   // ---------------------------------------------------------------- general
 
   void updateSettings(void Function(ClockSettings s) edit) {
+    if (isFollower) return;
     final oldSpeed = settings.speed;
     edit(settings);
     if (settings.speed != oldSpeed) scenario.setSpeed(settings.speed, nowUs);
     _changed();
   }
 
+  /// Device-only preferences; allowed for followers and never change the QR.
+  void updateLocal({bool? alarmsEnabled, bool? autoSync, bool? showQr}) {
+    if (alarmsEnabled != null) settings.alarmsEnabled = alarmsEnabled;
+    if (autoSync != null) settings.autoSync = autoSync;
+    if (showQr != null) showShareQr = showQr;
+    _changed(shared: false);
+  }
+
   void resetAll() {
+    if (isFollower) return;
     scenario.reset(settings.scenarioStart, nowUs);
     scenario.speed = settings.speed;
     stopwatch.reset();
@@ -289,7 +366,8 @@ class ClockController extends ChangeNotifier {
 
   void _applyOffset(int newOffsetUs) {
     final delta = newOffsetUs - offsetUs;
-    if (delta != 0) {
+    // A follower's instants come from the lead's clock, so they must not move.
+    if (delta != 0 && !isFollower) {
       // Stored reference instants are on the corrected clock; move them with
       // it so running clocks and timers carry on without a jump.
       scenario.shiftReal(delta);
@@ -327,8 +405,72 @@ class ClockController extends ChangeNotifier {
             : 'was ${(-off).toStringAsFixed(3)} s fast';
     syncMessage = 'Synced to UTC(USNO) via ${result.server}. This device $dir. '
         'Accuracy ±${(result.sample.accuracyUs / 1e6).toStringAsFixed(3)} s.';
-    _changed();
+    _changed(shared: false);
     return true;
+  }
+
+  // --------------------------------------------------------------- sharing
+
+  ShareSnapshot get _snapshot => ShareSnapshot(
+        session: sessionId,
+        rev: rev,
+        issuedUs: revIssuedUs,
+        settings: settings,
+        scenario: scenario,
+        stopwatch: stopwatch,
+        timers: timers,
+        events: events,
+      );
+
+  /// Code shown in the QR. Stable until the shared state changes. Followers
+  /// show the same code, so any screen in any room can pass it on.
+  String get shareCode {
+    if (_shareCodeCache == null || _shareCodeRev != rev) {
+      _shareCodeCache = encodeSnapshot(_snapshot);
+      _shareCodeRev = rev;
+    }
+    return _shareCodeCache!;
+  }
+
+  /// Reads a scanned code. Throws [FormatException] if it is not ours.
+  JoinCheck checkCode(String code) {
+    final snap = decodeSnapshot(code);
+    return JoinCheck(
+      classifyJoin(isFollower: isFollower, currentSession: sessionId, currentRev: rev, incoming: snap),
+      snap,
+    );
+  }
+
+  /// Follow the lead that made [snap].
+  void follow(ShareSnapshot snap) {
+    final local = settings;
+    role = ClockRole.follower;
+    sessionId = snap.session;
+    rev = snap.rev;
+    revIssuedUs = snap.issuedUs;
+    followedAtUs = nowUs;
+    settings = snap.settings
+      ..alarmsEnabled = local.alarmsEnabled
+      ..autoSync = local.autoSync;
+    scenario = snap.scenario;
+    stopwatch = snap.stopwatch;
+    timers = snap.timers;
+    events = snap.events;
+    _shareCodeCache = null;
+    _changed(shared: false);
+  }
+
+  /// Stop following: this device keeps the current clock and becomes a lead
+  /// of its own new session.
+  void stopFollowing() {
+    if (!isFollower) return;
+    role = ClockRole.lead;
+    sessionId = newSessionId();
+    rev = 1;
+    revIssuedUs = nowUs;
+    followedAtUs = null;
+    _shareCodeCache = null;
+    _changed(shared: false);
   }
 
   @override

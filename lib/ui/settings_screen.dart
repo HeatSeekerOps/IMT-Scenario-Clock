@@ -74,6 +74,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return ListView(
             padding: const EdgeInsets.only(bottom: 40),
             children: [
+              if (c.isFollower)
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  padding: const EdgeInsets.all(12),
+                  color: Palette.panelHeader,
+                  child: Text(
+                    'This device is following the lead clock (v${c.rev}). Display text, timers and events '
+                    'come from the lead; rescan their QR code after a change. Alarm and time settings below '
+                    'apply to this device only.',
+                    style: const TextStyle(color: Palette.light),
+                  ),
+                ),
+              IgnorePointer(
+                ignoring: c.isFollower,
+                child: Opacity(
+                  opacity: c.isFollower ? 0.45 : 1,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _section('DISPLAY TEXT'),
               _field(_banner, 'Banner', help: 'Amber strip across the top. Leave blank to hide.'),
               _field(_title, 'Course / exercise title'),
@@ -149,6 +166,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: const Text('Add scenario event'),
                 onTap: () => editEventDialog(context, c, null),
               ),
+                  ]),
+                ),
+              ),
 
               _section('ALARMS AND TIME'),
               SwitchListTile(
@@ -157,13 +177,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ? 'Sound when timers warn/expire and at scenario events, even with the phone locked.'
                     : 'Exact alarms are blocked: allow "Alarms & reminders" for this app in Android settings.'),
                 value: s.alarmsEnabled,
-                onChanged: (v) => c.updateSettings((x) => x.alarmsEnabled = v),
+                onChanged: (v) => c.updateLocal(alarmsEnabled: v),
               ),
               SwitchListTile(
                 title: const Text('Sync with US Naval Observatory at launch'),
                 subtitle: Text(c.syncMessage ?? 'Uses the USNO public NTP servers (UDP port 123).'),
                 value: s.autoSync,
-                onChanged: (v) => c.updateSettings((x) => x.autoSync = v),
+                onChanged: (v) => c.updateLocal(autoSync: v),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -174,8 +194,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
 
-              _section('RESET'),
-              Padding(
+              _section('SHARING'),
+              SwitchListTile(
+                title: const Text('Show join QR code on the display'),
+                subtitle: const Text('Coaches tap JOIN in their app and scan it to follow this clock. '
+                    'Tap the code on the display to enlarge it.'),
+                value: c.showShareQr,
+                onChanged: (v) => c.updateLocal(showQr: v),
+              ),
+              if (c.isFollower)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.link_off),
+                    label: const Text('STOP FOLLOWING THE LEAD'),
+                    onPressed: c.stopFollowing,
+                  ),
+                ),
+
+              if (!c.isFollower) _section('RESET'),
+              if (!c.isFollower) Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.restart_alt, color: Palette.red),

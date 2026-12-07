@@ -6,6 +6,7 @@ import '../core/format.dart';
 import '../state/clock_controller.dart';
 import 'sheets.dart';
 import 'settings_screen.dart';
+import 'share_widgets.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -43,6 +44,15 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
   void _setPresenting(bool on) {
     setState(() => _presenting = on);
     SystemChrome.setEnabledSystemUIMode(on ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
+  }
+
+  /// Followers cannot change the clock; explain instead of opening controls.
+  void _followerNote() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(
+        content: Text('Following the lead clock. Changes come from the lead: rescan their QR code (JOIN) after a change.'),
+      ));
   }
 
   Future<void> _sync() async {
@@ -92,7 +102,16 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
               _eventAlert(recent, flashOn),
               SizedBox(height: pad * 0.5),
             ],
-            Expanded(flex: landscape ? 11 : 9, child: _scenarioPanel(scn)),
+            Expanded(
+              flex: landscape ? 11 : 9,
+              child: landscape && c.showShareQr
+                  ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Expanded(child: _scenarioPanel(scn)),
+                      SizedBox(width: pad),
+                      AspectRatio(aspectRatio: 0.8, child: ShareQrPanel(controller: c)),
+                    ])
+                  : _scenarioPanel(scn),
+            ),
             SizedBox(height: pad),
             Expanded(flex: landscape ? 7 : 10, child: _panels(now, flashOn, landscape, pad)),
             if (!_presenting) ...[SizedBox(height: pad * 0.6), _dock()],
@@ -148,7 +167,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
 
     final right = Column(
       crossAxisAlignment: landscape ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [clock, const SizedBox(height: 2), sync],
+      children: [clock, const SizedBox(height: 2), sync, const SizedBox(height: 2), _roleLabel()],
     );
     final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, const SizedBox(height: 2), sub]);
 
@@ -182,6 +201,20 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     return Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11, letterSpacing: 0.6));
   }
 
+  Widget _roleLabel() {
+    final String text;
+    final Color color;
+    if (c.isFollower) {
+      final at = c.followedAtUs == null ? '' : '  ·  SCANNED ${hhmm(DateTime.fromMicrosecondsSinceEpoch(c.followedAtUs!))}';
+      text = 'FOLLOWING LEAD  ·  v${c.rev}$at';
+      color = Palette.amber;
+    } else {
+      text = 'LEAD CLOCK  ·  v${c.rev}';
+      color = Palette.muted;
+    }
+    return Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11, letterSpacing: 0.6));
+  }
+
   Widget _eventAlert(ScenarioEvent e, bool flashOn) => Container(
         color: flashOn ? Palette.amber : Palette.panelHeader,
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
@@ -209,7 +242,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     return Material(
       color: Palette.clockPanel,
       child: InkWell(
-        onTap: () => showScenarioSheet(context, c, onSync: _sync),
+        onTap: () => c.isFollower ? _followerNote() : showScenarioSheet(context, c, onSync: _sync),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Column(
@@ -260,7 +293,11 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
   // ----------------------------------------------------------------- panels
 
   Widget _panels(int now, bool flashOn, bool landscape, double gap) {
-    final items = <Widget>[_stopwatchPanel(now), for (final t in c.timers) _timerPanel(t, now, flashOn)];
+    final items = <Widget>[
+      _stopwatchPanel(now),
+      for (final t in c.timers) _timerPanel(t, now, flashOn),
+      if (!landscape && c.showShareQr) ShareQrPanel(controller: c),
+    ];
     final perRow = landscape ? (items.length <= 4 ? items.length : (items.length / 2).ceil()) : 2;
     final rows = <Widget>[];
     for (var i = 0; i < items.length; i += perRow) {
@@ -305,7 +342,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       time: elapsedHms(sw.elapsedUs(now)),
       timeColor: color,
       pill: pill,
-      onTap: () => showStopwatchSheet(context, c),
+      onTap: () => c.isFollower ? _followerNote() : showStopwatchSheet(context, c),
     );
   }
 
@@ -348,7 +385,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       time: countdown(remaining),
       timeColor: color,
       pill: pill,
-      onTap: () => showTimerSheet(context, c, t),
+      onTap: () => c.isFollower ? _followerNote() : showTimerSheet(context, c, t),
     );
   }
 
@@ -362,6 +399,21 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
               ? FilledButton.icon(onPressed: onTap, icon: Icon(icon), label: Text(label))
               : FilledButton.tonalIcon(onPressed: onTap, icon: Icon(icon), label: Text(label)),
         );
+    final settingsBtn = btn('SETUP', Icons.tune, () {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(controller: c)));
+    });
+    if (c.isFollower) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          btn('RESCAN LEAD', Icons.qr_code_scanner, () => joinFlow(context, c), primary: true),
+          btn('SYNC USNO', Icons.satellite_alt, _sync),
+          settingsBtn,
+          btn('PRESENT', Icons.fullscreen, () => _setPresenting(true)),
+          btn('STOP FOLLOWING', Icons.link_off, _confirmStopFollowing),
+        ]),
+      );
+    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(children: [
@@ -372,11 +424,27 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
         btn('SET TIME', Icons.schedule, () => pickScenarioTime(context, c)),
         btn('SPEED', Icons.speed, () => pickSpeed(context, c)),
         btn('SYNC USNO', Icons.satellite_alt, _sync),
-        btn('SETUP', Icons.tune, () {
-          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(controller: c)));
-        }),
+        settingsBtn,
+        btn('JOIN', Icons.qr_code_scanner, () => joinFlow(context, c)),
         btn('PRESENT', Icons.fullscreen, () => _setPresenting(true)),
       ]),
     );
+  }
+
+  Future<void> _confirmStopFollowing() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Stop following the lead?'),
+        content: const Text(
+            'This device keeps the current clock but runs it on its own. Changes by the lead will no longer apply, '
+            'and this device gets its own QR code.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('STOP FOLLOWING')),
+        ],
+      ),
+    );
+    if (ok == true) c.stopFollowing();
   }
 }

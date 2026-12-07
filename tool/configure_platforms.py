@@ -32,6 +32,7 @@ def patch(path: pathlib.Path, fn):
 
 PERMISSIONS = [
     "android.permission.INTERNET",
+    "android.permission.CAMERA",
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.SCHEDULE_EXACT_ALARM",
     "android.permission.RECEIVE_BOOT_COMPLETED",
@@ -107,7 +108,16 @@ def app_delegate(s: str) -> str:
     return s
 
 
+CAMERA_TEXT = "The camera scans the lead instructor's QR code so this device can follow their scenario clock."
+
+
 def info_plist(s: str) -> str:
+    if "NSCameraUsageDescription" not in s:
+        s = s.replace(
+            "<dict>",
+            f"<dict>\n\t<key>NSCameraUsageDescription</key>\n\t<string>{CAMERA_TEXT}</string>",
+            1,
+        )
     s = re.sub(
         r"(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)",
         rf"\g<1>{APP_NAME}\g<2>",
@@ -118,7 +128,16 @@ def info_plist(s: str) -> str:
 
 
 def podfile(s: str) -> str:
-    return re.sub(r"^#?\s*platform :ios, '[0-9.]+'", "platform :ios, '13.0'", s, count=1, flags=re.M)
+    return re.sub(r"^#?\s*platform :ios, '[0-9.]+'", f"platform :ios, '{IOS_MIN}'", s, count=1, flags=re.M)
+
+
+IOS_MIN = "13.0"
+
+
+def pbxproj(s: str) -> str:
+    def bump(m):
+        return m.group(0) if float(m.group(1)) >= float(IOS_MIN) else f"IPHONEOS_DEPLOYMENT_TARGET = {IOS_MIN};"
+    return re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);", bump, s)
 
 
 def main() -> int:
@@ -130,6 +149,7 @@ def main() -> int:
     patch(i / "Runner" / "AppDelegate.swift", app_delegate)
     patch(i / "Runner" / "Info.plist", info_plist)
     patch(i / "Podfile", podfile)
+    patch(i / "Runner.xcodeproj" / "project.pbxproj", pbxproj)
     return 0
 
 

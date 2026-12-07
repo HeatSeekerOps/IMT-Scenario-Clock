@@ -26,6 +26,15 @@ time synchronised to the US Naval Observatory master clock.
   alternate master clock) and corrects the displayed local time to UTC(USNO).
   Takes four samples and keeps the shortest round trip; the display shows the
   last sync and its accuracy. Running clocks and timers are not disturbed.
+- **Instructor / coach sharing (QR code)** – the lead's display always shows a
+  join code. Coaches tap **JOIN** and scan it; their device then *follows* the
+  lead: same scenario clock, timers and events, with its own alarms, but no
+  controls. Peer to peer and offline: no server, no pairing, no network
+  needed. After the lead changes something (pause, jump, timer, event) the
+  code's version number goes up (`v12 · 1032`); coaches compare it with the
+  `FOLLOWING LEAD · v12` line on their screen and rescan if it differs.
+  Followers show the same code, so a coach's tablet in a breakout room can
+  pass it on.
 - **Presentation mode** – full screen, screen kept awake, sized for a
   projector or TV (landscape) or a tablet (portrait). Tap any panel for its
   controls.
@@ -42,6 +51,8 @@ time synchronised to the US Naval Observatory master clock.
 | Timer or stopwatch controls | Tap the panel |
 | Labels, durations, events, banner text | **SETUP** |
 | Sync time | **SYNC USNO** (also runs at launch unless turned off) |
+| Follow the lead instructor | **JOIN**, scan the code on their display; **RESCAN LEAD** after changes |
+| Enlarge or hide the join code | Tap it; hide it in Setup → Sharing |
 | Big screen | **PRESENT**; exit with the faint icon bottom-right |
 
 On first launch the app asks for notification permission (and on Android 14+,
@@ -80,6 +91,10 @@ install it on a phone.
 
 ## Limitations
 
+- **Following is by snapshot.** A follower does not see the lead's changes
+  until it rescans; between changes the devices stay in step on their own.
+  Agreement depends on device clocks: phones set their time automatically
+  to well under a second, and USNO sync on both devices tightens it.
 - **USNO sync needs outbound UDP port 123.** Agency networks often block it;
   the app then runs on the device clock and says so. A phone hotspot usually
   works.
