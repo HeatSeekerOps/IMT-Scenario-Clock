@@ -76,7 +76,15 @@ def android_manifest(s: str) -> str:
 DESUGAR = "com.android.tools:desugar_jdk_libs:2.1.4"
 
 
+# CameraX (used by the QR scanner) needs compileSdk 36 and AGP 8.9.1+.
+COMPILE_SDK = "36"
+NDK = "27.0.12077973"
+AGP = "8.9.1"
+
+
 def app_gradle_kts(s: str) -> str:
+    s = s.replace("compileSdk = flutter.compileSdkVersion", f"compileSdk = {COMPILE_SDK}")
+    s = s.replace("ndkVersion = flutter.ndkVersion", f'ndkVersion = "{NDK}"')
     if "isCoreLibraryDesugaringEnabled" not in s:
         s = re.sub(r"(compileOptions\s*\{\n)", r"\1        isCoreLibraryDesugaringEnabled = true\n", s, count=1)
     if DESUGAR not in s:
@@ -85,6 +93,10 @@ def app_gradle_kts(s: str) -> str:
 
 
 def app_gradle_groovy(s: str) -> str:
+    s = s.replace("compileSdk = flutter.compileSdkVersion", f"compileSdk = {COMPILE_SDK}")
+    s = s.replace("compileSdkVersion flutter.compileSdkVersion", f"compileSdkVersion {COMPILE_SDK}")
+    s = s.replace("ndkVersion = flutter.ndkVersion", f'ndkVersion = "{NDK}"')
+    s = s.replace("ndkVersion flutter.ndkVersion", f'ndkVersion "{NDK}"')
     if "coreLibraryDesugaringEnabled" not in s:
         s = re.sub(r"(compileOptions\s*\{\n)", r"\1        coreLibraryDesugaringEnabled true\n", s, count=1)
     if DESUGAR not in s:
@@ -140,11 +152,20 @@ def pbxproj(s: str) -> str:
     return re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);", bump, s)
 
 
+def settings_gradle(s: str) -> str:
+    def bump(m):
+        cur = tuple(int(x) for x in m.group(2).split("."))
+        want = tuple(int(x) for x in AGP.split("."))
+        return m.group(0) if cur >= want else f'{m.group(1)}"{AGP}"'
+    return re.sub(r'(id\("com\.android\.application"\) version )"([0-9.]+)"', bump, s)
+
+
 def main() -> int:
     a = ROOT / "android" / "app"
     patch(a / "src" / "main" / "AndroidManifest.xml", android_manifest)
     patch(a / "build.gradle.kts", app_gradle_kts)
     patch(a / "build.gradle", app_gradle_groovy)
+    patch(ROOT / "android" / "settings.gradle.kts", settings_gradle)
     i = ROOT / "ios"
     patch(i / "Runner" / "AppDelegate.swift", app_delegate)
     patch(i / "Runner" / "Info.plist", info_plist)
