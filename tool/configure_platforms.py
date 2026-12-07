@@ -80,11 +80,13 @@ DESUGAR = "com.android.tools:desugar_jdk_libs:2.1.4"
 COMPILE_SDK = "36"
 NDK = "27.0.12077973"
 AGP = "8.9.1"
+MIN_SDK = "23"  # mobile_scanner (Android 6.0)
 
 
 def app_gradle_kts(s: str) -> str:
     s = s.replace("compileSdk = flutter.compileSdkVersion", f"compileSdk = {COMPILE_SDK}")
     s = s.replace("ndkVersion = flutter.ndkVersion", f'ndkVersion = "{NDK}"')
+    s = s.replace("minSdk = flutter.minSdkVersion", f"minSdk = {MIN_SDK}")
     if "isCoreLibraryDesugaringEnabled" not in s:
         s = re.sub(r"(compileOptions\s*\{\n)", r"\1        isCoreLibraryDesugaringEnabled = true\n", s, count=1)
     if DESUGAR not in s:
