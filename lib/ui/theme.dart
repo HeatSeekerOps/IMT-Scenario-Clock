@@ -42,6 +42,13 @@ ThemeData buildTheme() {
       centerTitle: false,
     ),
     bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Palette.panel),
+    // Message bars: light text on a dark bar (the default assumes a light bar).
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: Palette.panelHeader,
+      contentTextStyle: TextStyle(color: Palette.white, fontSize: 15, fontWeight: FontWeight.w600),
+      actionTextColor: Palette.amber,
+      behavior: SnackBarBehavior.floating,
+    ),
     dialogTheme: const DialogThemeData(backgroundColor: Palette.panel),
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),

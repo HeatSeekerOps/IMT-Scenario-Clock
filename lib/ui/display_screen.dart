@@ -265,16 +265,35 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(children: [
-                const Text('SCENARIO TIME',
-                    style: TextStyle(color: Palette.muted, fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 1.2)),
-                const Spacer(),
-                speed == 1
-                    ? StatusPill(text: 'REAL TIME  1×', fill: Palette.idle, ink: Palette.white)
-                    : StatusPill(text: 'TIME COMPRESSION  ${speedLabel(speed)}', fill: Palette.amber, ink: Palette.ink),
+                const Flexible(
+                  child: Text('SCENARIO TIME',
+                      maxLines: 1,
+                      overflow: TextOverflow.fade,
+                      softWrap: false,
+                      style: TextStyle(
+                          color: Palette.muted, fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 1.2)),
+                ),
                 const SizedBox(width: 8),
-                running
-                    ? const StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.white)
-                    : const StatusPill(text: 'II  PAUSED', fill: Palette.amber, ink: Palette.ink),
+                // Badges shrink to fit narrow (portrait) screens instead of overflowing.
+                Flexible(
+                  flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        speed == 1
+                            ? const StatusPill(text: 'REAL TIME  1×', fill: Palette.idle, ink: Palette.white)
+                            : StatusPill(
+                                text: 'TIME COMPRESSION  ${speedLabel(speed)}', fill: Palette.amber, ink: Palette.ink),
+                        const SizedBox(width: 8),
+                        running
+                            ? const StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.white)
+                            : const StatusPill(text: 'II  PAUSED', fill: Palette.amber, ink: Palette.ink),
+                      ]),
+                    ),
+                  ),
+                ),
               ]),
               Expanded(
                 child: FitText(
