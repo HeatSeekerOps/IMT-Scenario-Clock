@@ -10,40 +10,112 @@ import 'theme.dart';
 String _revLine(ClockController c) =>
     'v${c.rev}  ·  ${hhmm(DateTime.fromMicrosecondsSinceEpoch(c.revIssuedUs))}';
 
-/// The join code, always on the display. Tap to enlarge.
-class ShareQrPanel extends StatelessWidget {
-  const ShareQrPanel({super.key, required this.controller});
+/// Small tab on the right edge of the display that opens the join panel.
+class ShareTab extends StatelessWidget {
+  const ShareTab({super.key, required this.controller, required this.onTap, this.faint = false});
 
   final ClockController controller;
+  final VoidCallback onTap;
+
+  /// Presentation mode: keep it visible but quiet.
+  final bool faint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: faint ? 0.55 : 1,
+      child: Material(
+        color: Palette.panelHeader,
+        elevation: 4,
+        borderRadius: const BorderRadius.horizontal(left: Radius.circular(10)),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: const BorderRadius.horizontal(left: Radius.circular(10)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.qr_code_2, color: Palette.amber, size: 26),
+              const SizedBox(height: 8),
+              RotatedBox(
+                quarterTurns: 3,
+                child: Text(
+                  'JOIN  ·  v${controller.rev}',
+                  style: const TextStyle(
+                      color: Palette.white, fontWeight: FontWeight.w800, fontSize: 13, letterSpacing: 1.4),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Icon(Icons.chevron_left, color: Palette.muted, size: 20),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Panel that slides in from the right with the join QR code.
+class ShareDrawer extends StatelessWidget {
+  const ShareDrawer({super.key, required this.controller, required this.width});
+
+  final ClockController controller;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    return Material(
-      color: Palette.panel,
-      child: InkWell(
-        onTap: () => showBigQr(context, c),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            children: [
-              Text(
-                c.isFollower ? 'LEAD CLOCK  ·  SCAN TO JOIN' : 'SCAN TO JOIN',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: Palette.white, fontWeight: FontWeight.w800, fontSize: 13, letterSpacing: 1.1),
-              ),
-              const SizedBox(height: 6),
-              Expanded(child: Center(child: _QrBox(data: c.shareCode))),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(_revLine(c),
-                    style: const TextStyle(
-                        color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 14, fontFeatures: tabular)),
-              ),
-            ],
+    return Drawer(
+      width: width,
+      backgroundColor: Palette.panel,
+      shape: const RoundedRectangleBorder(),
+      child: SafeArea(
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (context, _) => Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(children: [
+                  const Expanded(
+                    child: Text('SCAN TO JOIN',
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20, letterSpacing: 1.4)),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ]),
+                Text(
+                  c.isFollower
+                      ? 'Relaying the lead clock. Other devices can scan this to follow the same lead.'
+                      : 'Coaches: in IMT Scenario Clock tap JOIN and scan this code to follow this clock.',
+                  style: const TextStyle(color: Palette.muted),
+                ),
+                const SizedBox(height: 16),
+                Expanded(child: Center(child: _QrBox(data: c.shareCode))),
+                const SizedBox(height: 12),
+                Text(
+                  _revLine(c),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 22, fontFeatures: tabular),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'The version goes up whenever the clock changes. Rescan if your screen shows an older one.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Palette.muted, fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.fullscreen),
+                  label: const Text('ENLARGE'),
+                  onPressed: () => showBigQr(context, c),
+                ),
+              ],
+            ),
           ),
         ),
       ),

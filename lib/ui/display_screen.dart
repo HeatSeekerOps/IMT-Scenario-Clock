@@ -21,6 +21,7 @@ class DisplayScreen extends StatefulWidget {
 
 class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserver {
   bool _presenting = false;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   ClockController get c => widget.controller;
 
@@ -70,12 +71,35 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
     return Scaffold(
+      key: _scaffoldKey,
+      endDrawer: ShareDrawer(controller: c, width: width > 700 ? 420 : width * 0.88),
+      endDrawerEnableOpenDragGesture: true,
+      drawerEdgeDragWidth: 32,
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: c,
-          builder: (context, _) => _buildBody(context),
-        ),
+        child: Stack(children: [
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: c,
+              builder: (context, _) => _buildBody(context),
+            ),
+          ),
+          // Edge tab that opens the join QR panel.
+          ListenableBuilder(
+            listenable: c,
+            builder: (context, _) => c.showShareQr
+                ? Align(
+                    alignment: Alignment.centerRight,
+                    child: ShareTab(
+                      controller: c,
+                      faint: _presenting,
+                      onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ]),
       ),
     );
   }
@@ -90,7 +114,8 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       final landscape = box.maxWidth > box.maxHeight;
       final pad = (box.maxWidth * 0.015).clamp(8.0, 24.0);
       return Padding(
-        padding: EdgeInsets.all(pad),
+        // Leave room on the right for the JOIN tab.
+        padding: EdgeInsets.fromLTRB(pad, pad, pad + (c.showShareQr ? 34 : 0), pad),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -102,16 +127,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
               _eventAlert(recent, flashOn),
               SizedBox(height: pad * 0.5),
             ],
-            Expanded(
-              flex: landscape ? 11 : 9,
-              child: landscape && c.showShareQr
-                  ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Expanded(child: _scenarioPanel(scn)),
-                      SizedBox(width: pad),
-                      AspectRatio(aspectRatio: 0.8, child: ShareQrPanel(controller: c)),
-                    ])
-                  : _scenarioPanel(scn),
-            ),
+            Expanded(flex: landscape ? 11 : 9, child: _scenarioPanel(scn)),
             SizedBox(height: pad),
             Expanded(flex: landscape ? 7 : 10, child: _panels(now, flashOn, landscape, pad)),
             if (!_presenting) ...[SizedBox(height: pad * 0.6), _dock()],
@@ -296,7 +312,6 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     final items = <Widget>[
       _stopwatchPanel(now),
       for (final t in c.timers) _timerPanel(t, now, flashOn),
-      if (!landscape && c.showShareQr) ShareQrPanel(controller: c),
     ];
     final perRow = landscape ? (items.length <= 4 ? items.length : (items.length / 2).ceil()) : 2;
     final rows = <Widget>[];

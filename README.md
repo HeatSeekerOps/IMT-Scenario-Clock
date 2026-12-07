@@ -26,8 +26,8 @@ time synchronised to the US Naval Observatory master clock.
   alternate master clock) and corrects the displayed local time to UTC(USNO).
   Takes four samples and keeps the shortest round trip; the display shows the
   last sync and its accuracy. Running clocks and timers are not disturbed.
-- **Instructor / coach sharing (QR code)** – the lead's display always shows a
-  join code. Coaches tap **JOIN** and scan it; their device then *follows* the
+- **Instructor / coach sharing (QR code)** – a JOIN tab on the right edge of
+  the display (or a swipe in from the right) slides out the join code. Coaches tap **JOIN** and scan it; their device then *follows* the
   lead: same scenario clock, timers and events, with its own alarms, but no
   controls. Peer to peer and offline: no server, no pairing, no network
   needed. After the lead changes something (pause, jump, timer, event) the
@@ -52,7 +52,7 @@ time synchronised to the US Naval Observatory master clock.
 | Labels, durations, events, banner text | **SETUP** |
 | Sync time | **SYNC USNO** (also runs at launch unless turned off) |
 | Follow the lead instructor | **JOIN**, scan the code on their display; **RESCAN LEAD** after changes |
-| Enlarge or hide the join code | Tap it; hide it in Setup → Sharing |
+| Show the join code | Tap the **JOIN** tab on the right edge, or swipe in from the right; **ENLARGE** for full screen. Hide the tab in Setup → Sharing |
 | Big screen | **PRESENT**; exit with the faint icon bottom-right |
 
 On first launch the app asks for notification permission (and on Android 14+,

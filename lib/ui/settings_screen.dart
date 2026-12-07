@@ -196,9 +196,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               _section('SHARING'),
               SwitchListTile(
-                title: const Text('Show join QR code on the display'),
-                subtitle: const Text('Coaches tap JOIN in their app and scan it to follow this clock. '
-                    'Tap the code on the display to enlarge it.'),
+                title: const Text('Show the JOIN tab on the display'),
+                subtitle: const Text('The tab on the right edge slides out the join QR code; swiping in from '
+                    'the right edge also opens it. Coaches tap JOIN in their app and scan it to follow this clock.'),
                 value: c.showShareQr,
                 onChanged: (v) => c.updateLocal(showQr: v),
               ),
