@@ -171,12 +171,15 @@ End Function
 Private Sub SetText(ByVal nm As String, ByVal txt As String)
     Dim r As Range
     Set r = E(nm)
+    ' Text format, so Excel does not turn "49:52" into a time (49 h 52 min).
+    If r.Cells(1, 1).NumberFormat <> "@" Then r.Cells(1, 1).NumberFormat = "@"
     If CStr(r.Cells(1, 1).Value) <> txt Then r.Cells(1, 1).Value = txt
 End Sub
 
 Private Sub SetPill(ByVal nm As String, ByVal txt As String, ByVal fill As Long, ByVal ink As Long)
     Dim r As Range
     Set r = E(nm)
+    If r.Cells(1, 1).NumberFormat <> "@" Then r.Cells(1, 1).NumberFormat = "@"
     If CStr(r.Cells(1, 1).Value) <> txt Then r.Cells(1, 1).Value = txt
     If r.Interior.Color <> fill Then r.Interior.Color = fill
     If r.Font.Color <> ink Then r.Font.Color = ink

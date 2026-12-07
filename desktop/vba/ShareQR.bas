@@ -124,6 +124,7 @@ End Function
 Private Sub SetCell(ByVal nm As String, ByVal txt As String)
     Dim r As Range
     Set r = N(nm)
+    If r.Cells(1, 1).NumberFormat <> "@" Then r.Cells(1, 1).NumberFormat = "@"
     If CStr(r.Cells(1, 1).Value) <> txt Then r.Cells(1, 1).Value = txt
 End Sub
 

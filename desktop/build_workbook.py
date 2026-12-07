@@ -14,7 +14,7 @@ WHITE, MUTED, LIGHT, AMBER, GREEN, IDLE, INK = '#FFFFFF', '#8FA3BF', '#C9D6E8', 
 FONT = 'Arial'
 
 def F(**kw):
-    base = {'font_name': FONT, 'bg_color': BG, 'font_color': WHITE, 'valign': 'vcenter'}
+    base = {'font_name': FONT, 'bg_color': BG, 'font_color': WHITE, 'valign': 'vcenter', 'num_format': '@'}
     base.update(kw)
     return wb.add_format(base)
 
