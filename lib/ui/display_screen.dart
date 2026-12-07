@@ -78,28 +78,10 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       endDrawerEnableOpenDragGesture: true,
       drawerEdgeDragWidth: 32,
       body: SafeArea(
-        child: Stack(children: [
-          Positioned.fill(
-            child: ListenableBuilder(
-              listenable: c,
-              builder: (context, _) => _buildBody(context),
-            ),
-          ),
-          // Edge tab that opens the join QR panel.
-          ListenableBuilder(
-            listenable: c,
-            builder: (context, _) => c.showShareQr
-                ? Align(
-                    alignment: Alignment.centerRight,
-                    child: ShareTab(
-                      controller: c,
-                      faint: _presenting,
-                      onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ]),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (context, _) => _buildBody(context),
+        ),
       ),
     );
   }
@@ -114,8 +96,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       final landscape = box.maxWidth > box.maxHeight;
       final pad = (box.maxWidth * 0.015).clamp(8.0, 24.0);
       return Padding(
-        // Leave room on the right for the JOIN tab.
-        padding: EdgeInsets.fromLTRB(pad, pad, pad + (c.showShareQr ? 34 : 0), pad),
+        padding: EdgeInsets.all(pad),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -127,7 +108,24 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
               _eventAlert(recent, flashOn),
               SizedBox(height: pad * 0.5),
             ],
-            Expanded(flex: landscape ? 11 : 9, child: _scenarioPanel(scn)),
+            // The JOIN tab rides alongside the scenario clock so the timer
+            // panels below keep the full width.
+            Expanded(
+              flex: landscape ? 11 : 9,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: _scenarioPanel(scn)),
+                if (c.showShareQr) ...[
+                  SizedBox(width: pad * 0.5),
+                  Center(
+                    child: ShareTab(
+                      controller: c,
+                      faint: _presenting,
+                      onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                    ),
+                  ),
+                ],
+              ]),
+            ),
             SizedBox(height: pad),
             Expanded(flex: landscape ? 7 : 10, child: _panels(now, flashOn, landscape, pad)),
             if (!_presenting) ...[SizedBox(height: pad * 0.6), _dock()],

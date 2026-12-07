@@ -28,10 +28,10 @@ class ShareTab extends StatelessWidget {
       child: Material(
         color: Palette.panelHeader,
         elevation: 4,
-        borderRadius: const BorderRadius.horizontal(left: Radius.circular(10)),
+        borderRadius: BorderRadius.circular(10),
         child: InkWell(
           onTap: onTap,
-          borderRadius: const BorderRadius.horizontal(left: Radius.circular(10)),
+          borderRadius: BorderRadius.circular(10),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
