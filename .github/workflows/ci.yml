@@ -35,6 +35,8 @@ jobs:
     name: Build Android APK
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -55,6 +57,23 @@ jobs:
           name: imt-scenario-clock-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+      - name: Name APK for release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: cp build/app/outputs/flutter-apk/app-release.apk IMT-Scenario-Clock.apk
+      # A release gives a direct, phone-friendly download (artifacts are zipped).
+      - name: Publish release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Android build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: 'true'
+          files: IMT-Scenario-Clock.apk
+          body: |
+            Android APK built from ${{ github.sha }}.
+            On your phone: download IMT-Scenario-Clock.apk, open it, and allow installs from this source when asked.
+            Debug-signed for testing and sideloading (not for the Play Store).
 
   ios:
     name: Build iOS (unsigned)

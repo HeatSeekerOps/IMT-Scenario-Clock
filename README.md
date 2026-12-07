@@ -73,8 +73,10 @@ flutter build apk --release
 flutter build ipa          # needs an Apple developer account for signing
 ```
 
-CI (GitHub Actions) analyses, runs the tests and builds a release APK (a
-download is attached to each run) and an unsigned iOS build.
+CI (GitHub Actions) analyses, runs the tests and builds a release APK and an
+unsigned iOS build. Every build of `main` publishes the APK as a GitHub
+Release: **Releases → latest → IMT-Scenario-Clock.apk** is the easiest way to
+install it on a phone.
 
 ## Limitations
 
