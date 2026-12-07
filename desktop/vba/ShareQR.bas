@@ -234,10 +234,9 @@ Private Function SnapshotCore() As String
         IIf(isRun, JNum(EpochMs(NumOr(N("eScnBaseReal").Value, 0))), "0") & "," & _
         JNum(NumOr(N("eScnSpeed").Value, 1)) & "]"
 
-    isRun = IsTrue(N("eSwRun").Value)
-    s = s & ",""w"":[" & IIf(isRun, 1, 0) & "," & _
-        IIf(isRun, JNum(EpochMs(NumOr(N("eSwStart").Value, 0))), "0") & "," & _
-        JNum(Round(NumOr(N("eSwAccum").Value, 0) * 86400000#, 0)) & "]"
+    ' The stopwatch is each device's own: not shared, and using it does not
+    ' change the QR code or its version.
+    s = s & ",""w"":[0,0,0]"
 
     s = s & ",""t"":["
     For i = 1 To 3

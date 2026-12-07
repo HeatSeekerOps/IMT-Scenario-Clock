@@ -82,8 +82,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: Palette.panelHeader,
                   child: Text(
                     'This device is following the lead clock (v${c.rev}). Display text, timers and events '
-                    'come from the lead; rescan their QR code after a change. Alarm and time settings below '
-                    'apply to this device only.',
+                    'come from the lead; rescan their QR code after a change. The stopwatch, alarm and time '
+                    'settings apply to this device only.',
                     style: const TextStyle(color: Palette.light),
                   ),
                 ),

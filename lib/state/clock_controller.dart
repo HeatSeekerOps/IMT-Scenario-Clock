@@ -236,16 +236,16 @@ class ClockController extends ChangeNotifier {
 
   // -------------------------------------------------------------- stopwatch
 
+  // The stopwatch belongs to each device: followers can use their own, and it
+  // is not part of the shared state (no new QR version when it changes).
   void stopwatchToggle() {
-    if (isFollower) return;
     stopwatch.toggle(nowUs);
-    _changed();
+    _changed(shared: false);
   }
 
   void stopwatchReset() {
-    if (isFollower) return;
     stopwatch.reset();
-    _changed();
+    _changed(shared: false);
   }
 
   // ----------------------------------------------------------------- timers
@@ -367,11 +367,12 @@ class ClockController extends ChangeNotifier {
   void _applyOffset(int newOffsetUs) {
     final delta = newOffsetUs - offsetUs;
     // A follower's instants come from the lead's clock, so they must not move.
+    // The stopwatch is always this device's own, so it always moves with it.
+    if (delta != 0) stopwatch.shiftReal(delta);
     if (delta != 0 && !isFollower) {
       // Stored reference instants are on the corrected clock; move them with
       // it so running clocks and timers carry on without a jump.
       scenario.shiftReal(delta);
-      stopwatch.shiftReal(delta);
       for (final t in timers) {
         t.shiftReal(delta);
       }
@@ -453,7 +454,7 @@ class ClockController extends ChangeNotifier {
       ..alarmsEnabled = local.alarmsEnabled
       ..autoSync = local.autoSync;
     scenario = snap.scenario;
-    stopwatch = snap.stopwatch;
+    // keep this device's own stopwatch
     timers = snap.timers;
     events = snap.events;
     _shareCodeCache = null;

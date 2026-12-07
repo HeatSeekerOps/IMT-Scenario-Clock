@@ -52,7 +52,8 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(
-        content: Text('Following the lead clock. Changes come from the lead: rescan their QR code (JOIN) after a change.'),
+        content: Text('Following the lead clock. Changes come from the lead: rescan their QR code (JOIN) after a change. '
+            'The stopwatch is yours to use.'),
       ));
   }
 
@@ -374,7 +375,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       time: elapsedHms(sw.elapsedUs(now)),
       timeColor: color,
       pill: pill,
-      onTap: () => c.isFollower ? _followerNote() : showStopwatchSheet(context, c),
+      onTap: () => showStopwatchSheet(context, c),
     );
   }
 

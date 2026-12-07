@@ -29,7 +29,7 @@ time synchronised to the US Naval Observatory master clock.
 - **Instructor / coach sharing (QR code)** – a JOIN tab on the right edge of
   the display (or a swipe in from the right) slides out the join code. Coaches tap **JOIN** and scan it; their device then *follows* the
   lead: same scenario clock, timers and events, with its own alarms, but no
-  controls. Peer to peer and offline: no server, no pairing, no network
+  controls (except the stopwatch, which is always each device's own). Peer to peer and offline: no server, no pairing, no network
   needed. After the lead changes something (pause, jump, timer, event) the
   code's version number goes up (`v12 · 1032`); coaches compare it with the
   `FOLLOWING LEAD · v12` line on their screen and rescan if it differs.
