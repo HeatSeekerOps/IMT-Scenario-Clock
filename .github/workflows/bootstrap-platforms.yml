@@ -1,0 +1,33 @@
+name: Generate platform folders
+
+# One-time (re-runnable) job: runs `flutter create` for android/ and ios/,
+# applies tool/configure_platforms.py and commits the result, so the project
+# can be opened directly in Android Studio or Xcode.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.32.x'
+      - name: Generate and configure
+        run: tool/ci_run.sh "platform setup" tool/ensure_platforms.sh
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A android ios .metadata test || true
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "Generate Android and iOS platform folders"
+            git push
+          fi

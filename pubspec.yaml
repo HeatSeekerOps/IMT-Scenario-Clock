@@ -1,0 +1,23 @@
+name: imt_scenario_clock
+description: Scenario clock, stopwatch and countdown timers with alarms for incident management team courses and exercises.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.0
+  wakelock_plus: ^1.2.0
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

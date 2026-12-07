@@ -1,0 +1,382 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../core/clock_models.dart';
+import '../core/format.dart';
+import '../state/clock_controller.dart';
+import 'sheets.dart';
+import 'settings_screen.dart';
+import 'theme.dart';
+import 'widgets.dart';
+
+class DisplayScreen extends StatefulWidget {
+  const DisplayScreen({super.key, required this.controller});
+
+  final ClockController controller;
+
+  @override
+  State<DisplayScreen> createState() => _DisplayScreenState();
+}
+
+class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserver {
+  bool _presenting = false;
+
+  ClockController get c => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) setState(() {});
+  }
+
+  void _setPresenting(bool on) {
+    setState(() => _presenting = on);
+    SystemChrome.setEnabledSystemUIMode(on ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
+  }
+
+  Future<void> _sync() async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(const SnackBar(content: Text('Contacting US Naval Observatory time servers…')));
+    final ok = await c.syncUsno();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(c.syncMessage ?? ''),
+        backgroundColor: ok ? Palette.panelHeader : Palette.red,
+        duration: const Duration(seconds: 6),
+      ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (context, _) => _buildBody(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final now = c.nowUs;
+    final flashOn = (DateTime.now().millisecondsSinceEpoch ~/ 500).isEven;
+    final scn = c.scenarioNow;
+    final recent = c.recentEvent();
+
+    return LayoutBuilder(builder: (context, box) {
+      final landscape = box.maxWidth > box.maxHeight;
+      final pad = (box.maxWidth * 0.015).clamp(8.0, 24.0);
+      return Padding(
+        padding: EdgeInsets.all(pad),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (c.settings.banner.trim().isNotEmpty) _banner(c.settings.banner),
+            SizedBox(height: pad * 0.6),
+            _header(landscape),
+            SizedBox(height: pad * 0.6),
+            if (recent != null) ...[
+              _eventAlert(recent, flashOn),
+              SizedBox(height: pad * 0.5),
+            ],
+            Expanded(flex: landscape ? 11 : 9, child: _scenarioPanel(scn)),
+            SizedBox(height: pad),
+            Expanded(flex: landscape ? 7 : 10, child: _panels(now, flashOn, landscape, pad)),
+            if (!_presenting) ...[SizedBox(height: pad * 0.6), _dock()],
+            if (_presenting)
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'Exit presentation mode',
+                  icon: Icon(Icons.fullscreen_exit, color: Palette.muted.withValues(alpha: 0.35)),
+                  onPressed: () => _setPresenting(false),
+                ),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+
+  // ------------------------------------------------------------------ header
+
+  Widget _banner(String text) => Container(
+        color: Palette.amber,
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Palette.ink, fontWeight: FontWeight.w800, letterSpacing: 2),
+        ),
+      );
+
+  Widget _header(bool landscape) {
+    final s = c.settings;
+    final title = Text(
+      s.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: Palette.white, fontWeight: FontWeight.w800, fontSize: landscape ? 26 : 20),
+    );
+    final sub = Text(
+      [s.incident, s.opPeriod].where((x) => x.trim().isNotEmpty).join('     |     ').toUpperCase(),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(color: Palette.muted, fontSize: 15),
+    );
+    final local = c.localNow;
+    final clock = Text(
+      'LOCAL TIME   ${hms(local)}  ${local.timeZoneName}',
+      style: const TextStyle(color: Palette.light, fontWeight: FontWeight.w700, fontSize: 16, fontFeatures: tabular),
+    );
+    final sync = _syncLabel();
+
+    final right = Column(
+      crossAxisAlignment: landscape ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      children: [clock, const SizedBox(height: 2), sync],
+    );
+    final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, const SizedBox(height: 2), sub]);
+
+    return Container(
+      padding: const EdgeInsets.only(bottom: 6),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Palette.amber, width: 2))),
+      child: landscape
+          ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: left), const SizedBox(width: 16), right])
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [left, const SizedBox(height: 6), right]),
+    );
+  }
+
+  Widget _syncLabel() {
+    String text;
+    Color color;
+    switch (c.syncStatus) {
+      case SyncStatus.synced:
+        final at = DateTime.fromMicrosecondsSinceEpoch(c.syncedAtUs ?? c.nowUs);
+        text = 'SYNCED TO USNO ${hhmm(at)}   ±${((c.syncAccuracyUs ?? 0) / 1e6).toStringAsFixed(3)} s';
+        color = Palette.syncGreen;
+      case SyncStatus.syncing:
+        text = 'SYNCING WITH USNO…';
+        color = Palette.amber;
+      case SyncStatus.failed:
+        text = 'USNO UNREACHABLE  ·  DEVICE CLOCK';
+        color = Palette.muted;
+      case SyncStatus.notSynced:
+        text = 'DEVICE CLOCK  ·  NOT SYNCED TO USNO';
+        color = Palette.muted;
+    }
+    return Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11, letterSpacing: 0.6));
+  }
+
+  Widget _eventAlert(ScenarioEvent e, bool flashOn) => Container(
+        color: flashOn ? Palette.amber : Palette.panelHeader,
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+        child: Text(
+          'SCENARIO ${hhmm(e.at)}  ·  ${e.label}',
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: flashOn ? Palette.ink : Palette.amber,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+            letterSpacing: 1.2,
+          ),
+        ),
+      );
+
+  // --------------------------------------------------------- scenario clock
+
+  Widget _scenarioPanel(DateTime scn) {
+    final running = c.scenario.running;
+    final speed = c.scenario.speed;
+    final next = c.nextEvent;
+    final day = scenarioDay(scn, c.settings.scenarioStart);
+    return Material(
+      color: Palette.clockPanel,
+      child: InkWell(
+        onTap: () => showScenarioSheet(context, c, onSync: _sync),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                const Text('SCENARIO TIME',
+                    style: TextStyle(color: Palette.muted, fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 1.2)),
+                const Spacer(),
+                speed == 1
+                    ? StatusPill(text: 'REAL TIME  1×', fill: Palette.idle, ink: Palette.white)
+                    : StatusPill(text: 'TIME COMPRESSION  ${speedLabel(speed)}', fill: Palette.amber, ink: Palette.ink),
+                const SizedBox(width: 8),
+                running
+                    ? const StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.white)
+                    : const StatusPill(text: 'II  PAUSED', fill: Palette.amber, ink: Palette.ink),
+              ]),
+              Expanded(
+                child: FitText(
+                  hms(scn),
+                  style: const TextStyle(color: Palette.white, fontWeight: FontWeight.w900, fontSize: 400, height: 1.0),
+                ),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${longDate(scn)}     ·     SCENARIO DAY $day',
+                  style: const TextStyle(color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 22, letterSpacing: 1),
+                ),
+              ),
+              if (next != null) ...[
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'NEXT  ${hhmm(next.at)}  ${next.label}',
+                    style: const TextStyle(color: Palette.light, fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 1),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------------- panels
+
+  Widget _panels(int now, bool flashOn, bool landscape, double gap) {
+    final items = <Widget>[_stopwatchPanel(now), for (final t in c.timers) _timerPanel(t, now, flashOn)];
+    final perRow = landscape ? (items.length <= 4 ? items.length : (items.length / 2).ceil()) : 2;
+    final rows = <Widget>[];
+    for (var i = 0; i < items.length; i += perRow) {
+      final slice = items.sublist(i, (i + perRow).clamp(0, items.length));
+      while (slice.length < perRow) {
+        slice.add(const SizedBox.shrink());
+      }
+      rows.add(Expanded(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var j = 0; j < slice.length; j++) ...[
+              if (j > 0) SizedBox(width: gap),
+              Expanded(child: slice[j]),
+            ]
+          ],
+        ),
+      ));
+    }
+    return Column(children: [
+      for (var i = 0; i < rows.length; i++) ...[if (i > 0) SizedBox(height: gap), rows[i]],
+    ]);
+  }
+
+  Widget _stopwatchPanel(int now) {
+    final sw = c.stopwatch;
+    final StatusPill pill;
+    final Color color;
+    switch (sw.state) {
+      case RunState.running:
+        pill = const StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.white);
+        color = Palette.white;
+      case RunState.paused:
+        pill = const StatusPill(text: 'STOPPED', fill: Palette.amber, ink: Palette.ink);
+        color = Palette.white;
+      case RunState.ready:
+        pill = const StatusPill(text: 'READY', fill: Palette.idle, ink: Palette.white);
+        color = Palette.muted;
+    }
+    return ClockPanel(
+      title: 'STOPWATCH',
+      time: elapsedHms(sw.elapsedUs(now)),
+      timeColor: color,
+      pill: pill,
+      onTap: () => showStopwatchSheet(context, c),
+    );
+  }
+
+  Widget _timerPanel(CountdownModel t, int now, bool flashOn) {
+    final remaining = t.remaining(now);
+    final warnUs = c.settings.warnUs;
+    StatusPill pill;
+    Color color;
+    if (t.isExpired(now)) {
+      final flash = c.settings.flashExpired && t.state == RunState.running && flashOn;
+      pill = StatusPill(
+        text: 'TIME EXPIRED',
+        fill: flash ? Palette.white : Palette.red,
+        ink: flash ? Palette.red : Palette.white,
+      );
+      color = Palette.red;
+    } else if (t.isWarning(now, warnUs)) {
+      final mins = c.settings.warnMinutes;
+      pill = StatusPill(
+        text: 'FINAL ${mins == mins.roundToDouble() ? mins.toInt() : mins} MIN',
+        fill: Palette.amber,
+        ink: Palette.ink,
+      );
+      color = Palette.amber;
+    } else {
+      switch (t.state) {
+        case RunState.running:
+          pill = const StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.white);
+          color = Palette.white;
+        case RunState.paused:
+          pill = const StatusPill(text: 'II  PAUSED', fill: Palette.amber, ink: Palette.ink);
+          color = Palette.white;
+        case RunState.ready:
+          pill = const StatusPill(text: 'READY', fill: Palette.idle, ink: Palette.white);
+          color = Palette.muted;
+      }
+    }
+    return ClockPanel(
+      title: t.label,
+      time: countdown(remaining),
+      timeColor: color,
+      pill: pill,
+      onTap: () => showTimerSheet(context, c, t),
+    );
+  }
+
+  // ------------------------------------------------------------------- dock
+
+  Widget _dock() {
+    final running = c.scenario.running;
+    Widget btn(String label, IconData icon, VoidCallback onTap, {bool primary = false}) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: primary
+              ? FilledButton.icon(onPressed: onTap, icon: Icon(icon), label: Text(label))
+              : FilledButton.tonalIcon(onPressed: onTap, icon: Icon(icon), label: Text(label)),
+        );
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        btn(running ? 'PAUSE' : 'START', running ? Icons.pause : Icons.play_arrow, c.scenarioToggle, primary: true),
+        btn('-15', Icons.fast_rewind, () => c.scenarioJump(const Duration(minutes: -15))),
+        btn('+15', Icons.fast_forward, () => c.scenarioJump(const Duration(minutes: 15))),
+        btn('+60', Icons.skip_next, () => c.scenarioJump(const Duration(minutes: 60))),
+        btn('SET TIME', Icons.schedule, () => pickScenarioTime(context, c)),
+        btn('SPEED', Icons.speed, () => pickSpeed(context, c)),
+        btn('SYNC USNO', Icons.satellite_alt, _sync),
+        btn('SETUP', Icons.tune, () {
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(controller: c)));
+        }),
+        btn('PRESENT', Icons.fullscreen, () => _setPresenting(true)),
+      ]),
+    );
+  }
+}

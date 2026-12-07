@@ -1,0 +1,89 @@
+# IMT Scenario Clock
+
+A native Android and iOS app (Flutter) for running incident management team
+courses and exercises on a big screen: a scenario clock, a stopwatch and
+countdown timers, with alarms that sound even when the phone is locked, and
+time synchronised to the US Naval Observatory master clock.
+
+## Features
+
+- **Scenario clock** – start, pause, reset, jump −15 / +15 / +60 minutes, set
+  any scenario date and time, and run faster than real time (0.5× – 60×).
+  Changing speed never makes the clock jump. Shows the scenario date and
+  SCENARIO DAY count.
+- **Stopwatch** – start / stop / reset.
+- **Countdown timers** – up to six, each with its own label and duration.
+  Amber in the final minutes (threshold set in Setup), then red, flashing and
+  counting overtime (+MM:SS) once expired.
+- **Alarms** – scheduled with the operating system, so they fire with the app
+  in the background, the screen locked or the app closed:
+  - timer warning (final N minutes) and expiry; expiry alarms repeat until
+    dismissed on Android and use the alarm audio stream;
+  - **scenario events** (injects, op-period changes, briefings) that fire when
+    the *scenario* clock reaches a set time, following speed and pauses.
+- **US Naval Observatory time sync** – queries the USNO public NTP servers
+  (tick/tock.usno.navy.mil, ntp2.usno.navy.mil, then the Colorado Springs
+  alternate master clock) and corrects the displayed local time to UTC(USNO).
+  Takes four samples and keeps the shortest round trip; the display shows the
+  last sync and its accuracy. Running clocks and timers are not disturbed.
+- **Presentation mode** – full screen, screen kept awake, sized for a
+  projector or TV (landscape) or a tablet (portrait). Tap any panel for its
+  controls.
+- **Nothing is lost** – all times are calculated from stored instants, not
+  counted, and state is saved continuously, so closing the app, a dead battery
+  swap or a reboot does not lose time.
+
+## Using it
+
+| Do this | How |
+|---|---|
+| Start / pause the scenario | **START** in the control bar, or tap the clock |
+| Set scenario time | **SET TIME**, or tap the clock |
+| Timer or stopwatch controls | Tap the panel |
+| Labels, durations, events, banner text | **SETUP** |
+| Sync time | **SYNC USNO** (also runs at launch unless turned off) |
+| Big screen | **PRESENT**; exit with the faint icon bottom-right |
+
+On first launch the app asks for notification permission (and on Android 14+,
+**Alarms & reminders**). Both are needed for alarms. If exact alarms are
+refused, alarms still fire but Android may delay them by several minutes;
+Setup shows a warning.
+
+## Project layout
+
+```
+lib/core/      pure-Dart timing models, formatting, NTP packets, alarm planning (unit tested)
+lib/services/  USNO NTP client (UDP 123) and OS alarm scheduling
+lib/state/     ClockController: state, persistence, alarm rescheduling, sync
+lib/ui/        display screen, action sheets, setup screen
+test/          unit tests
+tool/          platform setup scripts used by CI
+```
+
+## Building
+
+Requires Flutter 3.32 or later.
+
+```bash
+tool/ensure_platforms.sh   # only needed if android/ or ios/ are missing
+flutter pub get
+flutter test
+flutter run                # on a connected device
+flutter build apk --release
+flutter build ipa          # needs an Apple developer account for signing
+```
+
+CI (GitHub Actions) analyses, runs the tests and builds a release APK (a
+download is attached to each run) and an unsigned iOS build.
+
+## Limitations
+
+- **USNO sync needs outbound UDP port 123.** Agency networks often block it;
+  the app then runs on the device clock and says so. A phone hotspot usually
+  works.
+- **iOS** cannot repeat a notification sound until dismissed, and alarms do
+  not override silent mode (that needs Apple's Critical Alerts entitlement).
+  iOS also caps pending notifications at 64; the app schedules the next 60.
+- The Android APK from CI is signed with a debug key: fine for sideloading
+  and testing, not for the Play Store. iOS distribution needs signing through
+  an Apple developer account (TestFlight or MDM).
