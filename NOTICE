@@ -1,0 +1,11 @@
+IMT Scenario Clock
+Copyright 2026 HeatSeekerOps
+
+This product includes software developed by HeatSeekerOps and is licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+"IMT Scenario Clock" and the HeatSeekerOps name are not licensed for use
+in derived products except to describe their origin (Apache-2.0, section 6).
+
+Third-party components (Flutter and Dart packages) are distributed under
+their own licenses; the app lists them under Setup → About and licenses.

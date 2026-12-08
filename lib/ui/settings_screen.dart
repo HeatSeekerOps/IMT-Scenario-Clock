@@ -250,6 +250,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
 
+              _section('ABOUT'),
+              ListTile(
+                leading: const Icon(Icons.info_outline, color: Palette.amber),
+                title: const Text('About and licenses'),
+                subtitle: const Text('Version, license and open-source components'),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'IMT Scenario Clock',
+                  applicationVersion: '1.0.0',
+                  applicationLegalese: '© 2026 HeatSeekerOps\nLicensed under the Apache License 2.0.\n'
+                      'Not affiliated with or endorsed by any government agency.',
+                ),
+              ),
+
               if (!c.isFollower) _section('RESET'),
               if (!c.isFollower) Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

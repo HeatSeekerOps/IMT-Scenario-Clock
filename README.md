@@ -111,3 +111,9 @@ install it on a phone.
 - The Android APK from CI is signed with a debug key: fine for sideloading
   and testing, not for the Play Store. iOS distribution needs signing through
   an Apple developer account (TestFlight or MDM).
+
+## License
+
+Copyright 2026 HeatSeekerOps. Licensed under the [Apache License 2.0](LICENSE);
+see [NOTICE](NOTICE). Third-party package licenses are listed in the app under
+Setup → About and licenses.
