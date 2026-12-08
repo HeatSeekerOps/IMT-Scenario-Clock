@@ -44,6 +44,7 @@ setup.set_column('A:A', 2)
 setup.set_column('B:B', 32)
 setup.set_column('C:C', 58)
 setup.set_column('D:D', 62)
+setup.set_column('E:E', 6)
 setup.set_row(1, 30)
 setup.write('B2', 'SCENARIO CLOCK  —  SETUP', s_title)
 setup.write('B3', 'Edit the yellow cells. The Clock sheet picks up changes within a second, even while the clock is running.', s_sub)
@@ -83,6 +84,14 @@ field('sStartDate', 'Scenario start date', datetime.datetime(2026, 8, 14), s_in_
 field('sStartTime', 'Scenario start time (24 h)', datetime.datetime(1899, 12, 31, 6, 0), s_in_time, 'Time the clock shows after RESET. Type 06:00, 18:30, etc.')
 field('sSpeed', 'Clock speed (× real time)', 1, s_in_num, '1 = real time. 2 = scenario runs twice as fast, 0.5 = half speed. Safe to change mid-run; the clock does not jump.')
 
+section('THEME (HEX COLOURS)')
+theme = [('sThBg', 'Background', '#0A1628'), ('sThPanel', 'Panels', '#13243B'),
+         ('sThHeader', 'Panel headers', '#1C3556'), ('sThAccent', 'Accent (banner, date, highlights)', '#F2A900'),
+         ('sThText', 'Text', '#FFFFFF'), ('sThMuted', 'Secondary text', '#8FA3BF')]
+for i, (nm, label, hexv) in enumerate(theme):
+    field(nm, label, hexv, s_in, 'Hex colour such as #0A1628. Blank or invalid = default. Coach phones get the theme in the QR code.' if i == 0 else '')
+    setup.write(names[nm], 4, '', wb.add_format({'bg_color': hexv, 'border': 1, 'border_color': '#C9CED6'}))
+
 section('COUNTDOWN TIMERS')
 timers = [('OPERATIONS BRIEFING', 30), ('TACTICS MEETING', 45), ('PLANNING MEETING', 30)]
 for i, (lbl, mins) in enumerate(timers, 1):
@@ -112,6 +121,7 @@ howto = [
     ('Keyboard', 'Ctrl+Shift+S  scenario start/pause    ·    Ctrl+Shift+W  stopwatch    ·    Ctrl+Shift+P  presentation mode'),
     ('USNO time sync', 'SYNC USNO TIME queries the US Naval Observatory NTP servers (tick/tock.usno.navy.mil, then the Colorado Springs alternates) and corrects the LOCAL TIME display to UTC(USNO). The footer shows when it last synced. Running clocks and timers are not disturbed. Needs outbound UDP port 123; some agency networks block it.'),
     ('Coach devices', 'The QR code beside the scenario clock lets coaches follow this clock in the IMT Scenario Clock phone app: tap JOIN and scan it. Their phones then show the same scenario clock, stopwatch and timers and sound the same alarms. The version under the code (v12 · 1032) goes up whenever something changes; coaches rescan when their screen shows an older version. Click the code to enlarge it.'),
+    ('Theme', 'Change the six hex colours under THEME (e.g. #0B3D2E). The clock repaints within a second, and phones that scan the join code take the same colours. Warning amber, running green and expired red stay fixed so alarms always look the same.'),
     ('Two screens', 'For a projector on an extended display: View > New Window, drag the new window to the projector, maximise it and use View > Zoom to Selection on A1:U15. Run the buttons from the laptop window.'),
     ('If the clock stops', 'Clicking any button restarts the one-second ticker. Times are calculated from the computer clock, so a pause in screen updates never loses time.'),
 ]

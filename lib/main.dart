@@ -17,17 +17,21 @@ Future<void> main() async {
 }
 
 class ScenarioClockApp extends StatelessWidget {
-  const ScenarioClockApp({super.key, required this.controller});
+  ScenarioClockApp({super.key, required this.controller});
 
   final ClockController controller;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'IMT Scenario Clock',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
-      home: DisplayScreen(controller: controller),
+    // Rebuild the Material theme when the colour theme changes.
+    return ValueListenableBuilder<int>(
+      valueListenable: controller.themeVersion,
+      builder: (context, _, __) => MaterialApp(
+        title: 'IMT Scenario Clock',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        home: DisplayScreen(controller: controller),
+      ),
     );
   }
 }

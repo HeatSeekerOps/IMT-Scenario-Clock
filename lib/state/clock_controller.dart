@@ -9,6 +9,7 @@ import '../core/clock_models.dart';
 import '../core/share_codec.dart';
 import '../services/alarm_service.dart';
 import '../services/ntp_service.dart';
+import '../ui/theme.dart';
 
 enum SyncStatus { notSynced, syncing, synced, failed }
 
@@ -63,6 +64,9 @@ class ClockController extends ChangeNotifier {
   /// Device preference: show the join QR code on the display.
   bool showShareQr = true;
 
+  /// Bumped when the colour theme changes, so the app rebuilds its theme.
+  final themeVersion = ValueNotifier<int>(0);
+
   String? _shareCodeCache;
   int _shareCodeRev = -1;
 
@@ -89,6 +93,7 @@ class ClockController extends ChangeNotifier {
     // A stored offset may be stale (the device may have corrected itself
     // since), so drop it, shifting running items so they do not jump.
     c._applyOffset(0);
+    Palette.apply(c.settings.theme);
     c._ticker = Timer.periodic(const Duration(milliseconds: 200), (_) => c.notifyListeners());
     return c;
   }
@@ -338,9 +343,18 @@ class ClockController extends ChangeNotifier {
   void updateSettings(void Function(ClockSettings s) edit) {
     if (isFollower) return;
     final oldSpeed = settings.speed;
+    final oldTheme = Palette.resolve(settings.theme).join();
     edit(settings);
     if (settings.speed != oldSpeed) scenario.setSpeed(settings.speed, nowUs);
+    // store null for the default theme so the QR code stays small
+    if (settings.theme != null && Palette.isDefault(settings.theme)) settings.theme = null;
+    if (Palette.resolve(settings.theme).join() != oldTheme) _themeChanged();
     _changed();
+  }
+
+  void _themeChanged() {
+    Palette.apply(settings.theme);
+    themeVersion.value++;
   }
 
   /// Device-only preferences; allowed for followers and never change the QR.
@@ -450,9 +464,11 @@ class ClockController extends ChangeNotifier {
     rev = snap.rev;
     revIssuedUs = snap.issuedUs;
     followedAtUs = nowUs;
+    final oldTheme = Palette.resolve(settings.theme).join();
     settings = snap.settings
       ..alarmsEnabled = local.alarmsEnabled
       ..autoSync = local.autoSync;
+    if (Palette.resolve(settings.theme).join() != oldTheme) _themeChanged();
     scenario = snap.scenario;
     // keep this device's own stopwatch
     timers = snap.timers;

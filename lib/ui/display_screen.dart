@@ -11,7 +11,7 @@ import 'theme.dart';
 import 'widgets.dart';
 
 class DisplayScreen extends StatefulWidget {
-  const DisplayScreen({super.key, required this.controller});
+  DisplayScreen({super.key, required this.controller});
 
   final ClockController controller;
 
@@ -51,7 +51,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
   void _followerNote() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(
+      ..showSnackBar(SnackBar(
         content: Text('Following the lead clock. Changes come from the lead: rescan their QR code (JOIN) after a change. '
             'The stopwatch is yours to use.'),
       ));
@@ -59,14 +59,14 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
 
   Future<void> _sync() async {
     final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(const SnackBar(content: Text('Contacting US Naval Observatory time servers…')));
+    messenger.showSnackBar(SnackBar(content: Text('Contacting US Naval Observatory time servers…')));
     final ok = await c.syncUsno();
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(c.syncMessage ?? ''),
         backgroundColor: ok ? Palette.panelHeader : Palette.red,
-        duration: const Duration(seconds: 6),
+        duration: Duration(seconds: 6),
       ));
   }
 
@@ -149,13 +149,13 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
 
   Widget _banner(String text) => Container(
         color: Palette.amber,
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
         child: Text(
           text,
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Palette.ink, fontWeight: FontWeight.w800, letterSpacing: 2),
+          style: TextStyle(color: Palette.onAccent, fontWeight: FontWeight.w800, letterSpacing: 2),
         ),
       );
 
@@ -171,27 +171,27 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       [s.incident, s.opPeriod].where((x) => x.trim().isNotEmpty).join('     |     ').toUpperCase(),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(color: Palette.muted, fontSize: 15),
+      style: TextStyle(color: Palette.muted, fontSize: 15),
     );
     final local = c.localNow;
     final clock = Text(
       'LOCAL TIME   ${hms(local)}  ${local.timeZoneName}',
-      style: const TextStyle(color: Palette.light, fontWeight: FontWeight.w700, fontSize: 16, fontFeatures: tabular),
+      style: TextStyle(color: Palette.light, fontWeight: FontWeight.w700, fontSize: 16, fontFeatures: tabular),
     );
     final sync = _syncLabel();
 
     final right = Column(
       crossAxisAlignment: landscape ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [clock, const SizedBox(height: 2), sync, const SizedBox(height: 2), _roleLabel()],
+      children: [clock, SizedBox(height: 2), sync, SizedBox(height: 2), _roleLabel()],
     );
-    final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, const SizedBox(height: 2), sub]);
+    final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, SizedBox(height: 2), sub]);
 
     return Container(
-      padding: const EdgeInsets.only(bottom: 6),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Palette.amber, width: 2))),
+      padding: EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Palette.amber, width: 2))),
       child: landscape
-          ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: left), const SizedBox(width: 16), right])
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [left, const SizedBox(height: 6), right]),
+          ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: left), SizedBox(width: 16), right])
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [left, SizedBox(height: 6), right]),
     );
   }
 
@@ -205,7 +205,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
         color = Palette.syncGreen;
       case SyncStatus.syncing:
         text = 'SYNCING WITH USNO…';
-        color = Palette.amber;
+        color = Palette.warn;
       case SyncStatus.failed:
         text = 'USNO UNREACHABLE  ·  DEVICE CLOCK';
         color = Palette.muted;
@@ -232,14 +232,14 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
 
   Widget _eventAlert(ScenarioEvent e, bool flashOn) => Container(
         color: flashOn ? Palette.amber : Palette.panelHeader,
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+        padding: EdgeInsets.symmetric(vertical: 6, horizontal: 10),
         child: Text(
           'SCENARIO ${hhmm(e.at)}  ·  ${e.label}',
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: flashOn ? Palette.ink : Palette.amber,
+            color: flashOn ? Palette.onAccent : Palette.amber,
             fontWeight: FontWeight.w800,
             fontSize: 18,
             letterSpacing: 1.2,
@@ -259,12 +259,12 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       child: InkWell(
         onTap: () => c.isFollower ? _followerNote() : showScenarioSheet(context, c, onSync: _sync),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          padding: EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(children: [
-                const Flexible(
+                Flexible(
                   child: Text('SCENARIO TIME',
                       maxLines: 1,
                       overflow: TextOverflow.fade,
@@ -272,7 +272,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
                       style: TextStyle(
                           color: Palette.muted, fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 1.2)),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 // Badges shrink to fit narrow (portrait) screens instead of overflowing.
                 Flexible(
                   flex: 2,
@@ -282,13 +282,13 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
                       fit: BoxFit.scaleDown,
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         speed == 1
-                            ? const StatusPill(text: 'REAL TIME  1×', fill: Palette.idle, ink: Palette.white)
+                            ? StatusPill(text: 'REAL TIME  1×', fill: Palette.idle, ink: Palette.white)
                             : StatusPill(
-                                text: 'TIME COMPRESSION  ${speedLabel(speed)}', fill: Palette.amber, ink: Palette.ink),
-                        const SizedBox(width: 8),
+                                text: 'TIME COMPRESSION  ${speedLabel(speed)}', fill: Palette.warn, ink: Palette.ink),
+                        SizedBox(width: 8),
                         running
-                            ? const StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.white)
-                            : const StatusPill(text: 'II  PAUSED', fill: Palette.amber, ink: Palette.ink),
+                            ? StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.pure)
+                            : StatusPill(text: 'II  PAUSED', fill: Palette.warn, ink: Palette.ink),
                       ]),
                     ),
                   ),
@@ -297,23 +297,23 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
               Expanded(
                 child: FitText(
                   hms(scn),
-                  style: const TextStyle(color: Palette.white, fontWeight: FontWeight.w900, fontSize: 400, height: 1.0),
+                  style: TextStyle(color: Palette.white, fontWeight: FontWeight.w900, fontSize: 400, height: 1.0),
                 ),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   '${longDate(scn)}     ·     SCENARIO DAY $day',
-                  style: const TextStyle(color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 22, letterSpacing: 1),
+                  style: TextStyle(color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 22, letterSpacing: 1),
                 ),
               ),
               if (next != null) ...[
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     'NEXT  ${hhmm(next.at)}  ${next.label}',
-                    style: const TextStyle(color: Palette.light, fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 1),
+                    style: TextStyle(color: Palette.light, fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 1),
                   ),
                 ),
               ],
@@ -336,7 +336,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     for (var i = 0; i < items.length; i += perRow) {
       final slice = items.sublist(i, (i + perRow).clamp(0, items.length));
       while (slice.length < perRow) {
-        slice.add(const SizedBox.shrink());
+        slice.add(SizedBox.shrink());
       }
       rows.add(Expanded(
         child: Row(
@@ -361,13 +361,13 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     final Color color;
     switch (sw.state) {
       case RunState.running:
-        pill = const StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.white);
+        pill = StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.pure);
         color = Palette.white;
       case RunState.paused:
-        pill = const StatusPill(text: 'STOPPED', fill: Palette.amber, ink: Palette.ink);
+        pill = StatusPill(text: 'STOPPED', fill: Palette.warn, ink: Palette.ink);
         color = Palette.white;
       case RunState.ready:
-        pill = const StatusPill(text: 'READY', fill: Palette.idle, ink: Palette.white);
+        pill = StatusPill(text: 'READY', fill: Palette.idle, ink: Palette.white);
         color = Palette.muted;
     }
     return ClockPanel(
@@ -388,28 +388,28 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       final flash = c.settings.flashExpired && t.state == RunState.running && flashOn;
       pill = StatusPill(
         text: 'TIME EXPIRED',
-        fill: flash ? Palette.white : Palette.red,
-        ink: flash ? Palette.red : Palette.white,
+        fill: flash ? Palette.pure : Palette.red,
+        ink: flash ? Palette.red : Palette.pure,
       );
       color = Palette.red;
     } else if (t.isWarning(now, warnUs)) {
       final mins = c.settings.warnMinutes;
       pill = StatusPill(
         text: 'FINAL ${mins == mins.roundToDouble() ? mins.toInt() : mins} MIN',
-        fill: Palette.amber,
+        fill: Palette.warn,
         ink: Palette.ink,
       );
-      color = Palette.amber;
+      color = Palette.warn;
     } else {
       switch (t.state) {
         case RunState.running:
-          pill = const StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.white);
+          pill = StatusPill(text: '●  RUNNING', fill: Palette.green, ink: Palette.pure);
           color = Palette.white;
         case RunState.paused:
-          pill = const StatusPill(text: 'II  PAUSED', fill: Palette.amber, ink: Palette.ink);
+          pill = StatusPill(text: 'II  PAUSED', fill: Palette.warn, ink: Palette.ink);
           color = Palette.white;
         case RunState.ready:
-          pill = const StatusPill(text: 'READY', fill: Palette.idle, ink: Palette.white);
+          pill = StatusPill(text: 'READY', fill: Palette.idle, ink: Palette.white);
           color = Palette.muted;
       }
     }
@@ -427,7 +427,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
   Widget _dock() {
     final running = c.scenario.running;
     Widget btn(String label, IconData icon, VoidCallback onTap, {bool primary = false}) => Padding(
-          padding: const EdgeInsets.only(right: 8),
+          padding: EdgeInsets.only(right: 8),
           child: primary
               ? FilledButton.icon(onPressed: onTap, icon: Icon(icon), label: Text(label))
               : FilledButton.tonalIcon(onPressed: onTap, icon: Icon(icon), label: Text(label)),
@@ -451,9 +451,9 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
       scrollDirection: Axis.horizontal,
       child: Row(children: [
         btn(running ? 'PAUSE' : 'START', running ? Icons.pause : Icons.play_arrow, c.scenarioToggle, primary: true),
-        btn('-15', Icons.fast_rewind, () => c.scenarioJump(const Duration(minutes: -15))),
-        btn('+15', Icons.fast_forward, () => c.scenarioJump(const Duration(minutes: 15))),
-        btn('+60', Icons.skip_next, () => c.scenarioJump(const Duration(minutes: 60))),
+        btn('-15', Icons.fast_rewind, () => c.scenarioJump(Duration(minutes: -15))),
+        btn('+15', Icons.fast_forward, () => c.scenarioJump(Duration(minutes: 15))),
+        btn('+60', Icons.skip_next, () => c.scenarioJump(Duration(minutes: 60))),
         btn('SET TIME', Icons.schedule, () => pickScenarioTime(context, c)),
         btn('SPEED', Icons.speed, () => pickSpeed(context, c)),
         btn('SYNC USNO', Icons.satellite_alt, _sync),
@@ -468,13 +468,13 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Stop following the lead?'),
-        content: const Text(
+        title: Text('Stop following the lead?'),
+        content: Text(
             'This device keeps the current clock but runs it on its own. Changes by the lead will no longer apply, '
             'and this device gets its own QR code.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('STOP FOLLOWING')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('CANCEL')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text('STOP FOLLOWING')),
         ],
       ),
     );

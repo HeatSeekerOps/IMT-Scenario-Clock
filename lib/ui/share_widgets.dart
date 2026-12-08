@@ -13,7 +13,7 @@ String _revLine(ClockController c) =>
 
 /// Small tab on the right edge of the display that opens the join panel.
 class ShareTab extends StatelessWidget {
-  const ShareTab({super.key, required this.controller, required this.onTap, this.faint = false});
+  ShareTab({super.key, required this.controller, required this.onTap, this.faint = false});
 
   final ClockController controller;
   final VoidCallback onTap;
@@ -33,20 +33,20 @@ class ShareTab extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 14),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.qr_code_2, color: Palette.amber, size: 26),
-              const SizedBox(height: 8),
+              Icon(Icons.qr_code_2, color: Palette.amber, size: 26),
+              SizedBox(height: 8),
               RotatedBox(
                 quarterTurns: 3,
                 child: Text(
                   'JOIN  ·  v${controller.rev}',
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: Palette.white, fontWeight: FontWeight.w800, fontSize: 13, letterSpacing: 1.4),
                 ),
               ),
-              const SizedBox(height: 6),
-              const Icon(Icons.chevron_left, color: Palette.muted, size: 20),
+              SizedBox(height: 6),
+              Icon(Icons.chevron_left, color: Palette.muted, size: 20),
             ]),
           ),
         ),
@@ -57,7 +57,7 @@ class ShareTab extends StatelessWidget {
 
 /// Panel that slides in from the right with the join QR code.
 class ShareDrawer extends StatelessWidget {
-  const ShareDrawer({super.key, required this.controller, required this.width});
+  ShareDrawer({super.key, required this.controller, required this.width});
 
   final ClockController controller;
   final double width;
@@ -68,23 +68,23 @@ class ShareDrawer extends StatelessWidget {
     return Drawer(
       width: width,
       backgroundColor: Palette.panel,
-      shape: const RoundedRectangleBorder(),
+      shape: RoundedRectangleBorder(),
       child: SafeArea(
         child: ListenableBuilder(
           listenable: c,
           builder: (context, _) => Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(children: [
-                  const Expanded(
+                  Expanded(
                     child: Text('SCAN TO JOIN',
                         style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20, letterSpacing: 1.4)),
                   ),
                   IconButton(
                     tooltip: 'Close',
-                    icon: const Icon(Icons.chevron_right),
+                    icon: Icon(Icons.chevron_right),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ]),
@@ -92,34 +92,34 @@ class ShareDrawer extends StatelessWidget {
                   c.isFollower
                       ? 'Relaying the lead clock. Other devices can scan this to follow the same lead.'
                       : 'Coaches: in IMT Scenario Clock tap JOIN and scan this code to follow this clock.',
-                  style: const TextStyle(color: Palette.muted),
+                  style: TextStyle(color: Palette.muted),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 Expanded(child: Center(child: _QrBox(data: c.shareCode))),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Text(
                   _revLine(c),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 22, fontFeatures: tabular),
                 ),
-                const SizedBox(height: 4),
-                const Text(
+                SizedBox(height: 4),
+                Text(
                   'The version goes up whenever the clock changes. Rescan if your screen shows an older one.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Palette.muted, fontSize: 12),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 OutlinedButton.icon(
-                  icon: const Icon(Icons.fullscreen),
-                  label: const Text('ENLARGE'),
+                  icon: Icon(Icons.fullscreen),
+                  label: Text('ENLARGE'),
                   onPressed: () => showBigQr(context, c),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Builder(
                   builder: (btnContext) => TextButton.icon(
-                    icon: const Icon(Icons.table_chart_outlined),
-                    label: const Text('SEND EXCEL VERSION FOR THE CLASSROOM PC'),
+                    icon: Icon(Icons.table_chart_outlined),
+                    label: Text('SEND EXCEL VERSION FOR THE CLASSROOM PC'),
                     onPressed: () async {
                       final box = btnContext.findRenderObject() as RenderBox?;
                       final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
@@ -152,7 +152,7 @@ class _QrBox extends StatelessWidget {
       aspectRatio: 1,
       child: Container(
         color: Colors.white,
-        padding: const EdgeInsets.all(6),
+        padding: EdgeInsets.all(6),
         child: QrImageView(
           data: data,
           version: QrVersions.auto,
@@ -173,16 +173,16 @@ void showBigQr(BuildContext context, ClockController c) {
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: Palette.panel,
-      insetPadding: const EdgeInsets.all(16),
+      insetPadding: EdgeInsets.all(16),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('SCAN TO JOIN THIS CLOCK',
+          Text('SCAN TO JOIN THIS CLOCK',
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, letterSpacing: 1.2)),
-          const SizedBox(height: 4),
-          const Text('In IMT Scenario Clock on the other device, tap JOIN.',
+          SizedBox(height: 4),
+          Text('In IMT Scenario Clock on the other device, tap JOIN.',
               textAlign: TextAlign.center, style: TextStyle(color: Palette.muted)),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(ctx).size.shortestSide * 0.8,
@@ -190,9 +190,9 @@ void showBigQr(BuildContext context, ClockController c) {
             ),
             child: _QrBox(data: c.shareCode),
           ),
-          const SizedBox(height: 12),
-          Text(_revLine(c), style: const TextStyle(color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 16)),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('CLOSE')),
+          SizedBox(height: 12),
+          Text(_revLine(c), style: TextStyle(color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 16)),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('CLOSE')),
         ]),
       ),
     ),
@@ -201,14 +201,14 @@ void showBigQr(BuildContext context, ClockController c) {
 
 /// Full-screen camera that returns the first IMT Scenario Clock code it sees.
 class ScanScreen extends StatefulWidget {
-  const ScanScreen({super.key});
+  ScanScreen({super.key});
 
   @override
   State<ScanScreen> createState() => _ScanScreenState();
 }
 
 class _ScanScreenState extends State<ScanScreen> {
-  final _controller = MobileScannerController(formats: const [BarcodeFormat.qrCode]);
+  final _controller = MobileScannerController(formats: [BarcodeFormat.qrCode]);
   bool _done = false;
   String? _hint;
 
@@ -235,14 +235,14 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("SCAN THE LEAD'S CLOCK")),
+      appBar: AppBar(title: Text("SCAN THE LEAD'S CLOCK")),
       body: Stack(children: [
         MobileScanner(
           controller: _controller,
           onDetect: _onDetect,
           errorBuilder: (context, error) => Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(24),
               child: Text(
                 'Camera unavailable (${error.errorCode.name}).\n'
                 'Allow camera access for IMT Scenario Clock in your phone settings.',
@@ -256,11 +256,11 @@ class _ScanScreenState extends State<ScanScreen> {
           child: Container(
             width: double.infinity,
             color: Palette.bg.withValues(alpha: 0.8),
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Text(
               _hint ?? 'Point the camera at the QR code on the lead instructor\'s display.',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16),
+              style: TextStyle(fontSize: 16),
             ),
           ),
         ),
@@ -277,11 +277,11 @@ Future<void> joinFlow(BuildContext context, ClockController c) async {
     ..showSnackBar(SnackBar(
       content: Text(m),
       backgroundColor: error ? Palette.red : Palette.panelHeader,
-      duration: const Duration(seconds: 5),
+      duration: Duration(seconds: 5),
     ));
 
   final code = await Navigator.of(context).push<String>(
-    MaterialPageRoute(builder: (_) => const ScanScreen()),
+    MaterialPageRoute(builder: (_) => ScanScreen()),
   );
   if (code == null || !context.mounted) return;
 
@@ -301,8 +301,8 @@ Future<void> joinFlow(BuildContext context, ClockController c) async {
           title: Text(title),
           content: Text(body),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('FOLLOW')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('CANCEL')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text('FOLLOW')),
           ],
         ),
       ) ??

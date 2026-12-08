@@ -39,6 +39,10 @@ time synchronised to the US Naval Observatory master clock.
   bundled in the app: Setup → *Share Excel workbook* (or *Send Excel version*
   in the JOIN panel) sends it by email, Teams, Drive or Files. It shows the
   same join QR code, so phones can follow the classroom computer.
+- **Custom colours** – six hex colours in Setup (background, panels, panel
+  headers, accent, text, secondary text), in the app and the Excel workbook.
+  The theme travels in the join QR code, so coach devices match the lead.
+  Warning, running and expired colours stay fixed.
 - **Presentation mode** – full screen, screen kept awake, sized for a
   projector or TV (landscape) or a tablet (portrait). Tap any panel for its
   controls.

@@ -8,7 +8,7 @@ import 'sheets.dart';
 import 'theme.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.controller});
+  SettingsScreen({super.key, required this.controller});
 
   final ClockController controller;
 
@@ -25,11 +25,72 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final _opPeriod = TextEditingController(text: c.settings.opPeriod);
   late final _warn = TextEditingController(text: _num(c.settings.warnMinutes));
 
+  static const _themeLabels = [
+    'Background',
+    'Panels',
+    'Panel headers',
+    'Accent (banner, date, highlights)',
+    'Text',
+    'Secondary text',
+  ];
+  late final _themeCtl = [
+    for (final h in Palette.resolve(c.settings.theme)) TextEditingController(text: '#$h'),
+  ];
+
+  void _saveTheme() {
+    final list = [
+      for (var i = 0; i < 6; i++) Palette.normHex(_themeCtl[i].text) ?? Palette.defaultTheme[i],
+    ];
+    c.updateSettings((s) => s.theme = list);
+  }
+
+  void _resetTheme() {
+    for (var i = 0; i < 6; i++) {
+      _themeCtl[i].text = '#${Palette.defaultTheme[i]}';
+    }
+    c.updateSettings((s) => s.theme = null);
+  }
+
+  Widget _themeRow(int i) {
+    final valid = Palette.normHex(_themeCtl[i].text) != null;
+    final shown = Palette.resolve(c.settings.theme)[i];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Row(children: [
+        Expanded(
+          child: TextField(
+            controller: _themeCtl[i],
+            textCapitalization: TextCapitalization.characters,
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[#0-9a-fA-F]')), LengthLimitingTextInputFormatter(7)],
+            decoration: InputDecoration(
+              labelText: _themeLabels[i],
+              errorText: valid ? null : 'Use 6 hex digits, e.g. #0A1628',
+            ),
+            onChanged: (_) {
+              setState(() {});
+              if (Palette.normHex(_themeCtl[i].text) != null) _saveTheme();
+            },
+          ),
+        ),
+        const SizedBox(width: 12),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: Color(0xFF000000 | int.parse(shown, radix: 16)),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: Palette.muted),
+          ),
+        ),
+      ]),
+    );
+  }
+
   static String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   @override
   void dispose() {
-    for (final t in [_banner, _title, _incident, _opPeriod, _warn]) {
+    for (final t in [_banner, _title, _incident, _opPeriod, _warn, ..._themeCtl]) {
       t.dispose();
     }
     super.dispose();
@@ -47,13 +108,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _section(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+        padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
         child: Text(text,
-            style: const TextStyle(color: Palette.amber, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+            style: TextStyle(color: Palette.amber, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
       );
 
   Widget _field(TextEditingController ctl, String label, {String? help, TextInputType? keyboard}) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: TextField(
           controller: ctl,
           keyboardType: keyboard,
@@ -67,24 +128,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('SETUP')),
+      appBar: AppBar(title: Text('SETUP')),
       body: ListenableBuilder(
         listenable: c,
         builder: (context, _) {
           final s = c.settings;
           return ListView(
-            padding: const EdgeInsets.only(bottom: 40),
+            padding: EdgeInsets.only(bottom: 40),
             children: [
               if (c.isFollower)
                 Container(
-                  margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  padding: const EdgeInsets.all(12),
+                  margin: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  padding: EdgeInsets.all(12),
                   color: Palette.panelHeader,
                   child: Text(
                     'This device is following the lead clock (v${c.rev}). Display text, timers and events '
                     'come from the lead; rescan their QR code after a change. The stopwatch, alarm and time '
                     'settings apply to this device only.',
-                    style: const TextStyle(color: Palette.light),
+                    style: TextStyle(color: Palette.light),
                   ),
                 ),
               IgnorePointer(
@@ -98,20 +159,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _field(_incident, 'Incident name'),
               _field(_opPeriod, 'Operational period'),
 
+              _section('THEME (HEX COLOURS)'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'Coaches who scan the join code get the same colours. Warning amber, running green and '
+                  'expired red stay fixed.',
+                  style: TextStyle(color: Palette.muted),
+                ),
+              ),
+              for (var i = 0; i < 6; i++) _themeRow(i),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.restart_alt),
+                    label: const Text('DEFAULT COLOURS'),
+                    onPressed: _resetTheme,
+                  ),
+                ),
+              ),
+
               _section('SCENARIO CLOCK'),
               ListTile(
-                title: const Text('Scenario start'),
+                title: Text('Scenario start'),
                 subtitle: Text('${shortDate(s.scenarioStart)}  ${hhmm(s.scenarioStart)}  ·  used by RESET'),
-                trailing: const Icon(Icons.edit_calendar),
+                trailing: Icon(Icons.edit_calendar),
                 onTap: () async {
                   final t = await pickNaiveDateTime(context, s.scenarioStart, help: 'SCENARIO START DATE');
                   if (t != null) c.updateSettings((x) => x.scenarioStart = t);
                 },
               ),
               ListTile(
-                title: const Text('Clock speed'),
+                title: Text('Clock speed'),
                 subtitle: Text(speedLabel(c.scenario.speed)),
-                trailing: const Icon(Icons.speed),
+                trailing: Icon(Icons.speed),
                 onTap: () => pickSpeed(context, c),
               ),
 
@@ -123,27 +206,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => editTimerDialog(context, c, t),
                   trailing: IconButton(
                     tooltip: 'Remove timer',
-                    icon: const Icon(Icons.delete_outline),
+                    icon: Icon(Icons.delete_outline),
                     onPressed: c.timers.length > 1 ? () => c.timerRemove(t) : null,
                   ),
                 ),
               if (c.canAddTimer)
                 ListTile(
-                  leading: const Icon(Icons.add, color: Palette.amber),
-                  title: const Text('Add timer'),
+                  leading: Icon(Icons.add, color: Palette.amber),
+                  title: Text('Add timer'),
                   onTap: () => editTimerDialog(context, c, null),
                 ),
               _field(_warn, 'Warning threshold (minutes)',
                   help: 'Timer turns amber and sounds a warning with this much time left. 0 = off.',
-                  keyboard: const TextInputType.numberWithOptions(decimal: true)),
+                  keyboard: TextInputType.numberWithOptions(decimal: true)),
               SwitchListTile(
-                title: const Text('Flash when a timer expires'),
+                title: Text('Flash when a timer expires'),
                 value: s.flashExpired,
                 onChanged: (v) => c.updateSettings((x) => x.flashExpired = v),
               ),
 
               _section('SCENARIO EVENTS'),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   'Alarms that fire when the scenario clock reaches a set time (injects, op period changes, '
@@ -158,13 +241,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => editEventDialog(context, c, e),
                   trailing: IconButton(
                     tooltip: 'Remove event',
-                    icon: const Icon(Icons.delete_outline),
+                    icon: Icon(Icons.delete_outline),
                     onPressed: () => c.eventRemove(e),
                   ),
                 ),
               ListTile(
-                leading: const Icon(Icons.add_alarm, color: Palette.amber),
-                title: const Text('Add scenario event'),
+                leading: Icon(Icons.add_alarm, color: Palette.amber),
+                title: Text('Add scenario event'),
                 onTap: () => editEventDialog(context, c, null),
               ),
                   ]),
@@ -173,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               _section('ALARMS AND TIME'),
               SwitchListTile(
-                title: const Text('Alarms'),
+                title: Text('Alarms'),
                 subtitle: Text(c.exactAlarmsAllowed
                     ? 'Sound when timers warn/expire and at scenario events, even with the phone locked.'
                     : 'Exact alarms are blocked: allow "Alarms & reminders" for this app in Android settings.'),
@@ -181,22 +264,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onChanged: (v) => c.updateLocal(alarmsEnabled: v),
               ),
               SwitchListTile(
-                title: const Text('Sync with US Naval Observatory at launch'),
+                title: Text('Sync with US Naval Observatory at launch'),
                 subtitle: Text(c.syncMessage ?? 'Uses the USNO public NTP servers (UDP port 123).'),
                 value: s.autoSync,
                 onChanged: (v) => c.updateLocal(autoSync: v),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: OutlinedButton.icon(
-                  icon: const Icon(Icons.satellite_alt),
+                  icon: Icon(Icons.satellite_alt),
                   label: Text(c.syncStatus == SyncStatus.syncing ? 'SYNCING…' : 'SYNC NOW'),
                   onPressed: c.syncStatus == SyncStatus.syncing ? null : () => c.syncUsno(),
                 ),
               ),
 
               _section('DESKTOP VERSION (EXCEL)'),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   'The same scenario clock as an Excel workbook for the classroom computer and projector, '
@@ -206,10 +289,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               Builder(
                 builder: (btnContext) => Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: FilledButton.tonalIcon(
-                    icon: const Icon(Icons.ios_share),
-                    label: const Text('SHARE EXCEL WORKBOOK'),
+                    icon: Icon(Icons.ios_share),
+                    label: Text('SHARE EXCEL WORKBOOK'),
                     onPressed: () async {
                       final box = btnContext.findRenderObject() as RenderBox?;
                       final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
@@ -223,7 +306,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
                 child: Text(
                   'Email, Teams, Drive, Files… On the computer: right-click the file > Properties > Unblock, '
@@ -234,27 +317,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               _section('SHARING'),
               SwitchListTile(
-                title: const Text('Show the JOIN tab on the display'),
-                subtitle: const Text('The tab on the right edge slides out the join QR code; swiping in from '
+                title: Text('Show the JOIN tab on the display'),
+                subtitle: Text('The tab on the right edge slides out the join QR code; swiping in from '
                     'the right edge also opens it. Coaches tap JOIN in their app and scan it to follow this clock.'),
                 value: c.showShareQr,
                 onChanged: (v) => c.updateLocal(showQr: v),
               ),
               if (c.isFollower)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: 16),
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.link_off),
-                    label: const Text('STOP FOLLOWING THE LEAD'),
+                    icon: Icon(Icons.link_off),
+                    label: Text('STOP FOLLOWING THE LEAD'),
                     onPressed: c.stopFollowing,
                   ),
                 ),
 
               _section('ABOUT'),
               ListTile(
-                leading: const Icon(Icons.info_outline, color: Palette.amber),
-                title: const Text('About and licenses'),
-                subtitle: const Text('Version, license and open-source components'),
+                leading: Icon(Icons.info_outline, color: Palette.amber),
+                title: Text('About and licenses'),
+                subtitle: Text('Version, license and open-source components'),
                 onTap: () => showLicensePage(
                   context: context,
                   applicationName: 'IMT Scenario Clock',
@@ -266,19 +349,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               if (!c.isFollower) _section('RESET'),
               if (!c.isFollower) Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: 16),
                 child: OutlinedButton.icon(
-                  icon: const Icon(Icons.restart_alt, color: Palette.red),
-                  label: const Text('RESET SCENARIO CLOCK, STOPWATCH AND ALL TIMERS'),
+                  icon: Icon(Icons.restart_alt, color: Palette.red),
+                  label: Text('RESET SCENARIO CLOCK, STOPWATCH AND ALL TIMERS'),
                   onPressed: () async {
                     final ok = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Reset everything?'),
-                        content: const Text('Settings, timer labels and events are kept.'),
+                        title: Text('Reset everything?'),
+                        content: Text('Settings, timer labels and events are kept.'),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
-                          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('RESET')),
+                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('CANCEL')),
+                          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text('RESET')),
                         ],
                       ),
                     );

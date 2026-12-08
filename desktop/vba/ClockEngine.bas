@@ -16,6 +16,13 @@ Private mTickScheduled As Boolean
 Private mFlashOn As Boolean
 Private mPresenting As Boolean
 
+' ---- theme: 0 background, 1 panel, 2 panel header, 3 accent, 4 text, 5 secondary text
+Private mTh(0 To 5) As Long
+Private mThemeLoaded As Boolean
+Private mThemeSig As String
+Private Const THEME_NAMES As String = "sThBg,sThPanel,sThHeader,sThAccent,sThText,sThMuted"
+Private Const THEME_DEFAULTS As String = "0A1628,13243B,1C3556,F2A900,FFFFFF,8FA3BF"
+
 Private Const NUM_TIMERS As Long = 3
 Private Const NTP_EPOCH_1601 As Double = 9435484800#   ' seconds from 1601-01-01 to 1900-01-01
 
@@ -47,17 +54,159 @@ Private Function cRed() As Long
     cRed = RGB(218, 54, 51)
 End Function
 Private Function cIdle() As Long
-    cIdle = RGB(52, 72, 99)
+    ' idle pill: panel header nudged toward the text colour
+    LoadTheme
+    cIdle = MixColor(mTh(2), mTh(4), 0.12)
 End Function
 Private Function cWhite() As Long
-    cWhite = RGB(255, 255, 255)
+    ' themed text colour
+    LoadTheme
+    cWhite = mTh(4)
+End Function
+Private Function cPure() As Long
+    ' white text on the fixed status colours (green, red)
+    cPure = RGB(255, 255, 255)
 End Function
 Private Function cMuted() As Long
-    cMuted = RGB(143, 163, 191)
+    LoadTheme
+    cMuted = mTh(5)
 End Function
 Private Function cInk() As Long
     cInk = RGB(10, 22, 40)
 End Function
+
+'--------------------------------------------------------------------------
+' Theme (hex colours on the Setup sheet)
+'--------------------------------------------------------------------------
+Private Function NormHex(ByVal v As Variant) As String
+    ' "#0a1628" / "0A1628" -> "0A1628"; anything else -> ""
+    Dim s As String, i As Long
+    s = UCase$(Trim$(CStr(v)))
+    If Left$(s, 1) = "#" Then s = Mid$(s, 2)
+    If Len(s) <> 6 Then Exit Function
+    For i = 1 To 6
+        If InStr("0123456789ABCDEF", Mid$(s, i, 1)) = 0 Then Exit Function
+    Next i
+    NormHex = s
+End Function
+
+Private Function HexColor(ByVal hex6 As String) As Long
+    HexColor = RGB(CLng("&H" & Mid$(hex6, 1, 2)), CLng("&H" & Mid$(hex6, 3, 2)), CLng("&H" & Mid$(hex6, 5, 2)))
+End Function
+
+Private Function MixColor(ByVal c1 As Long, ByVal c2 As Long, ByVal t As Double) As Long
+    Dim r1 As Long, g1 As Long, b1 As Long, r2 As Long, g2 As Long, b2 As Long
+    r1 = c1 And &HFF&: g1 = (c1 \ 256) And &HFF&: b1 = (c1 \ 65536) And &HFF&
+    r2 = c2 And &HFF&: g2 = (c2 \ 256) And &HFF&: b2 = (c2 \ 65536) And &HFF&
+    MixColor = RGB(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t)
+End Function
+
+Private Function InkOn(ByVal c As Long) As Long
+    ' dark or white text, whichever reads on colour c
+    Dim lum As Double
+    lum = (0.299 * (c And &HFF&) + 0.587 * ((c \ 256) And &HFF&) + 0.114 * ((c \ 65536) And &HFF&)) / 255#
+    If lum > 0.55 Then InkOn = RGB(10, 22, 40) Else InkOn = RGB(255, 255, 255)
+End Function
+
+' Hex values in effect (Setup value if valid, else default).
+Public Function ThemeHex(ByVal i As Long) As String
+    Dim nm As String, h As String
+    nm = Split(THEME_NAMES, ",")(i)
+    On Error Resume Next
+    h = NormHex(E(nm).Value)
+    On Error GoTo 0
+    If h = "" Then h = Split(THEME_DEFAULTS, ",")(i)
+    ThemeHex = h
+End Function
+
+' JSON array for the join QR code, or "" when the default theme is in use.
+Public Function ThemeJson() As String
+    Dim i As Long, s As String, custom As Boolean
+    For i = 0 To 5
+        If ThemeHex(i) <> Split(THEME_DEFAULTS, ",")(i) Then custom = True
+        s = s & IIf(i > 0, ",", "") & """" & ThemeHex(i) & """"
+    Next i
+    If custom Then ThemeJson = "[" & s & "]"
+End Function
+
+Private Function ThemeSignature() As String
+    Dim i As Long
+    For i = 0 To 5
+        ThemeSignature = ThemeSignature & ThemeHex(i)
+    Next i
+End Function
+
+Private Sub LoadTheme()
+    Dim i As Long
+    If mThemeLoaded Then Exit Sub
+    For i = 0 To 5
+        mTh(i) = HexColor(ThemeHex(i))
+    Next i
+    mThemeLoaded = True
+End Sub
+
+' Repaints the static parts of the Clock sheet when the theme changes.
+Public Sub ApplyTheme()
+    Dim ws As Worksheet, sig As String, bg As Long, panel As Long, hdr As Long
+    Dim acc As Long, txt As Long, mut As Long, clockPanel As Long, i As Long, col As Variant
+    On Error Resume Next
+    sig = ThemeSignature()
+    If sig = mThemeSig Then Exit Sub
+    mThemeLoaded = False
+    LoadTheme
+    bg = mTh(0): panel = mTh(1): hdr = mTh(2): acc = mTh(3): txt = mTh(4): mut = mTh(5)
+    clockPanel = MixColor(bg, panel, 0.5)
+    Set ws = ThisWorkbook.Worksheets("Clock")
+    Application.ScreenUpdating = False
+
+    ws.Range("A1:AZ60").Interior.Color = bg
+    With ws.Range("B2:T2")                                   ' banner
+        .Interior.Color = acc
+        .Font.Color = InkOn(acc)
+    End With
+    ws.Range("B4:N4").Font.Color = txt                        ' title
+    E("dLocal").Font.Color = txt
+    ws.Range("B5:T5").Font.Color = mut                        ' incident / op period
+    ws.Range("B5:T5").Borders(9).Color = acc                  ' xlEdgeBottom
+
+    With ws.Range("B7:O9")                                    ' scenario clock panel
+        .Interior.Color = clockPanel
+    End With
+    ws.Range("B7:F7").Font.Color = mut
+    E("dScnTime").Font.Color = txt
+    E("dScnDate").Font.Color = acc
+
+    With E("dQrTitle")                                        ' QR panel
+        .Interior.Color = hdr
+        .Font.Color = txt
+    End With
+    ws.Range("Q8:T9").Interior.Color = panel
+    E("dQrCaption").Font.Color = acc
+
+    For Each col In Array("B:E", "G:J", "L:O", "Q:T")        ' stopwatch and timer panels
+        With ws.Range(Split(col, ":")(0) & "11:" & Split(col, ":")(1) & "11")
+            .Interior.Color = hdr
+            .Font.Color = txt
+        End With
+        ws.Range(Split(col, ":")(0) & "12:" & Split(col, ":")(1) & "14").Interior.Color = panel
+    Next col
+
+    ws.Range("B15:N15").Font.Color = mut                      ' footer
+    With ws.Range("B18:T18")                                  ' facilitator controls
+        .Font.Color = acc
+        .Borders(8).Color = cIdle()                           ' xlEdgeTop
+    End With
+    ws.Range("H18").Font.Color = mut
+    ws.Range("B20,B23,B26,B30").Font.Color = mut
+
+    ' swatches next to the hex fields on the Setup sheet
+    For i = 0 To 5
+        E(Split(THEME_NAMES, ",")(i)).Offset(0, 2).Interior.Color = mTh(i)
+    Next i
+
+    Application.ScreenUpdating = True
+    mThemeSig = sig
+End Sub
 
 '--------------------------------------------------------------------------
 ' Workbook open / close
@@ -464,6 +613,7 @@ End Sub
 '--------------------------------------------------------------------------
 Public Sub RefreshDisplay()
     On Error Resume Next
+    ApplyTheme
     Dim scn As Double, spd As Double, startD As Double, dayNum As Long
     Dim i As Long, remain As Double, warn As Double, st As String
     Dim flashOK As Boolean
@@ -487,7 +637,7 @@ Public Sub RefreshDisplay()
     Err.Clear
 
     If IsOn(E("eScnRun").Value) Then
-        SetPill "dScnStatus", ChrW(9679) & "  RUNNING", cGreen(), cWhite()
+        SetPill "dScnStatus", ChrW(9679) & "  RUNNING", cGreen(), cPure()
     Else
         SetPill "dScnStatus", "II  PAUSED", cAmber(), cInk()
     End If
@@ -517,7 +667,7 @@ Public Sub RefreshDisplay()
     ' ---- stopwatch ----
     SetText "dSwTime", FmtDur(StopwatchElapsed(), True)
     If IsOn(E("eSwRun").Value) Then
-        SetPill "dSwStatus", ChrW(9679) & "  RUNNING", cGreen(), cWhite()
+        SetPill "dSwStatus", ChrW(9679) & "  RUNNING", cGreen(), cPure()
         SetInk "dSwTime", cWhite()
     ElseIf NumOr(E("eSwAccum").Value, 0) > 0 Then
         SetPill "dSwStatus", "STOPPED", cAmber(), cInk()
@@ -542,9 +692,9 @@ Public Sub RefreshDisplay()
         If remain <= 0 And st <> "READY" Then
             SetText "dT" & i & "Time", "+" & FmtDur(-remain, False)
             If flashOK And IsOn(E("eT" & i & "Run").Value) And mFlashOn Then
-                SetPill "dT" & i & "Status", "TIME EXPIRED", cWhite(), cRed()
+                SetPill "dT" & i & "Status", "TIME EXPIRED", cPure(), cRed()
             Else
-                SetPill "dT" & i & "Status", "TIME EXPIRED", cRed(), cWhite()
+                SetPill "dT" & i & "Status", "TIME EXPIRED", cRed(), cPure()
             End If
             SetInk "dT" & i & "Time", cRed()
         Else
@@ -555,7 +705,7 @@ Public Sub RefreshDisplay()
                         SetPill "dT" & i & "Status", "FINAL " & Format$(Int(warn * 1440# + 0.5), "0") & " MIN", cAmber(), cInk()
                         SetInk "dT" & i & "Time", cAmber()
                     Else
-                        SetPill "dT" & i & "Status", ChrW(9679) & "  RUNNING", cGreen(), cWhite()
+                        SetPill "dT" & i & "Status", ChrW(9679) & "  RUNNING", cGreen(), cPure()
                         SetInk "dT" & i & "Time", cWhite()
                     End If
                 Case "PAUSED"

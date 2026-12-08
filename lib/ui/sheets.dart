@@ -9,14 +9,14 @@ import 'theme.dart';
 const speedChoices = <double>[0.5, 1, 2, 3, 4, 6, 12, 24, 60];
 
 Widget _sheetTitle(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Text(text,
-          style: const TextStyle(color: Palette.white, fontWeight: FontWeight.w800, fontSize: 18, letterSpacing: 1)),
+          style: TextStyle(color: Palette.white, fontWeight: FontWeight.w800, fontSize: 18, letterSpacing: 1)),
     );
 
 Widget _action(BuildContext context, IconData icon, String label, VoidCallback onTap) => ListTile(
       leading: Icon(icon, color: Palette.amber),
-      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      title: Text(label, style: TextStyle(fontWeight: FontWeight.w600)),
       onTap: () {
         Navigator.of(context).pop();
         onTap();
@@ -30,8 +30,8 @@ Future<bool> _confirm(BuildContext context, String title, String body) async {
       title: Text(title),
       content: Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('RESET')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('CANCEL')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text('RESET')),
       ],
     ),
   );
@@ -50,9 +50,9 @@ void showScenarioSheet(BuildContext context, ClockController c, {required VoidCa
           _sheetTitle('SCENARIO CLOCK'),
           _action(ctx, c.scenario.running ? Icons.pause : Icons.play_arrow,
               c.scenario.running ? 'Pause' : 'Start', c.scenarioToggle),
-          _action(ctx, Icons.fast_rewind, 'Back 15 minutes', () => c.scenarioJump(const Duration(minutes: -15))),
-          _action(ctx, Icons.fast_forward, 'Forward 15 minutes', () => c.scenarioJump(const Duration(minutes: 15))),
-          _action(ctx, Icons.skip_next, 'Forward 60 minutes', () => c.scenarioJump(const Duration(minutes: 60))),
+          _action(ctx, Icons.fast_rewind, 'Back 15 minutes', () => c.scenarioJump(Duration(minutes: -15))),
+          _action(ctx, Icons.fast_forward, 'Forward 15 minutes', () => c.scenarioJump(Duration(minutes: 15))),
+          _action(ctx, Icons.skip_next, 'Forward 60 minutes', () => c.scenarioJump(Duration(minutes: 60))),
           _action(ctx, Icons.schedule, 'Set scenario date and time…', () => pickScenarioTime(context, c)),
           _action(ctx, Icons.speed, 'Clock speed (${speedLabel(c.scenario.speed)})…', () => pickSpeed(context, c)),
           _action(ctx, Icons.satellite_alt, 'Sync with US Naval Observatory', onSync),
@@ -63,7 +63,7 @@ void showScenarioSheet(BuildContext context, ClockController c, {required VoidCa
               c.scenarioReset();
             }
           }),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
         ]),
       ),
     ),
@@ -105,7 +105,7 @@ Future<void> pickSpeed(BuildContext context, ClockController c) async {
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           _sheetTitle('CLOCK SPEED'),
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text('Scenario minutes per real minute. Changing speed never makes the clock jump.',
                 style: TextStyle(color: Palette.muted)),
@@ -113,7 +113,7 @@ Future<void> pickSpeed(BuildContext context, ClockController c) async {
           for (final v in speedChoices)
             ListTile(
               title: Text(v == 1 ? '1×   real time' : speedLabel(v)),
-              trailing: v == c.scenario.speed ? const Icon(Icons.check, color: Palette.amber) : null,
+              trailing: v == c.scenario.speed ? Icon(Icons.check, color: Palette.amber) : null,
               onTap: () => Navigator.pop(ctx, v),
             ),
         ]),
@@ -134,7 +134,7 @@ void showStopwatchSheet(BuildContext context, ClockController c) {
         _action(ctx, c.stopwatch.running ? Icons.stop : Icons.play_arrow,
             c.stopwatch.running ? 'Stop' : 'Start', c.stopwatchToggle),
         _action(ctx, Icons.restart_alt, 'Reset', c.stopwatchReset),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
       ]),
     ),
   );
@@ -153,7 +153,7 @@ void showTimerSheet(BuildContext context, ClockController c, CountdownModel t) {
             () => c.timerToggle(t)),
         _action(ctx, Icons.restart_alt, 'Reset to ${countdown(t.durationUs)}', () => c.timerReset(t)),
         _action(ctx, Icons.edit, 'Edit label and duration…', () => editTimerDialog(context, c, t)),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
       ]),
     ),
   );
@@ -162,7 +162,7 @@ void showTimerSheet(BuildContext context, ClockController c, CountdownModel t) {
 /// Add ([t] == null) or edit a countdown timer.
 Future<void> editTimerDialog(BuildContext context, ClockController c, CountdownModel? t) async {
   final label = TextEditingController(text: t?.label ?? '');
-  final total = t?.duration ?? const Duration(minutes: 15);
+  final total = t?.duration ?? Duration(minutes: 15);
   final mins = TextEditingController(text: total.inMinutes.toString());
   final secs = TextEditingController(text: (total.inSeconds % 60).toString());
   final formKey = GlobalKey<FormState>();
@@ -177,26 +177,26 @@ Future<void> editTimerDialog(BuildContext context, ClockController c, CountdownM
           TextFormField(
             controller: label,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: 'Label', hintText: 'e.g. PLANNING MEETING'),
+            decoration: InputDecoration(labelText: 'Label', hintText: 'e.g. PLANNING MEETING'),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter a label' : null,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Row(children: [
             Expanded(
               child: TextFormField(
                 controller: mins,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(labelText: 'Minutes'),
+                decoration: InputDecoration(labelText: 'Minutes'),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: TextFormField(
                 controller: secs,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(labelText: 'Seconds'),
+                decoration: InputDecoration(labelText: 'Seconds'),
                 validator: (v) {
                   final m = int.tryParse(mins.text) ?? 0;
                   final s = int.tryParse(v ?? '') ?? 0;
@@ -208,19 +208,19 @@ Future<void> editTimerDialog(BuildContext context, ClockController c, CountdownM
             ),
           ]),
           if (t != null && t.state != RunState.ready)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 12),
               child: Text('Saving resets this timer.', style: TextStyle(color: Palette.muted)),
             ),
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('CANCEL')),
         FilledButton(
           onPressed: () {
             if (formKey.currentState!.validate()) Navigator.pop(ctx, true);
           },
-          child: const Text('SAVE'),
+          child: Text('SAVE'),
         ),
       ],
     ),
@@ -239,7 +239,7 @@ Future<void> editTimerDialog(BuildContext context, ClockController c, CountdownM
 /// Add ([e] == null) or edit a scenario event.
 Future<void> editEventDialog(BuildContext context, ClockController c, ScenarioEvent? e) async {
   final label = TextEditingController(text: e?.label ?? '');
-  var at = e?.at ?? c.scenarioNow.add(const Duration(hours: 1));
+  var at = e?.at ?? c.scenarioNow.add(Duration(hours: 1));
   at = DateTime.utc(at.year, at.month, at.day, at.hour, at.minute);
 
   final ok = await showDialog<bool>(
@@ -251,27 +251,27 @@ Future<void> editEventDialog(BuildContext context, ClockController c, ScenarioEv
           TextField(
             controller: label,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: 'Event', hintText: 'e.g. OP PERIOD CHANGE'),
+            decoration: InputDecoration(labelText: 'Event', hintText: 'e.g. OP PERIOD CHANGE'),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           OutlinedButton.icon(
-            icon: const Icon(Icons.event),
+            icon: Icon(Icons.event),
             label: Text('${shortDate(at)}  ${hhmm(at)}'),
             onPressed: () async {
               final picked = await pickNaiveDateTime(ctx, at, help: 'EVENT DATE');
               if (picked != null) setLocal(() => at = picked);
             },
           ),
-          const SizedBox(height: 8),
-          const Text('Alarms when the scenario clock reaches this time.', style: TextStyle(color: Palette.muted)),
+          SizedBox(height: 8),
+          Text('Alarms when the scenario clock reaches this time.', style: TextStyle(color: Palette.muted)),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('CANCEL')),
           FilledButton(
             onPressed: () {
               if (label.text.trim().isNotEmpty) Navigator.pop(ctx, true);
             },
-            child: const Text('SAVE'),
+            child: Text('SAVE'),
           ),
         ],
       ),

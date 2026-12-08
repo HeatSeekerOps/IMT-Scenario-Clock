@@ -61,6 +61,7 @@ String encodeSnapshot(ShareSnapshot s) {
       's': _ms(s.settings.scenarioStart.microsecondsSinceEpoch),
       'w': s.settings.warnMinutes,
       'f': s.settings.flashExpired ? 1 : 0,
+      if (s.settings.theme != null) 'th': s.settings.theme,
     },
     'c': [
       _ms(s.scenario.base.microsecondsSinceEpoch),
@@ -111,6 +112,7 @@ ShareSnapshot decodeSnapshot(String code) {
         speed: speed,
         warnMinutes: (g['w'] as num?)?.toDouble() ?? 5,
         flashExpired: (g['f'] as num?) != 0,
+        theme: (g['th'] as List?)?.map((e) => e.toString()).toList(),
       ),
       scenario: ScenarioClock(
         base: DateTime.fromMicrosecondsSinceEpoch(_us(c[0]), isUtc: true),

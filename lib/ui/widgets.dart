@@ -4,7 +4,7 @@ import 'theme.dart';
 
 /// Coloured status label ("RUNNING", "PAUSED", "TIME EXPIRED").
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.text, required this.fill, required this.ink});
+  StatusPill({super.key, required this.text, required this.fill, required this.ink});
 
   final String text;
   final Color fill;
@@ -13,7 +13,7 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(3)),
       child: Text(
         text,
@@ -28,7 +28,7 @@ class StatusPill extends StatelessWidget {
 
 /// Text that scales down (never up past [maxSize]) to fit its box.
 class FitText extends StatelessWidget {
-  const FitText(
+  FitText(
     this.text, {
     super.key,
     required this.style,
@@ -51,7 +51,7 @@ class FitText extends StatelessWidget {
 
 /// One of the lower panels: stopwatch or a countdown timer.
 class ClockPanel extends StatelessWidget {
-  const ClockPanel({
+  ClockPanel({
     super.key,
     required this.title,
     required this.time,
@@ -77,26 +77,26 @@ class ClockPanel extends StatelessWidget {
           children: [
             Container(
               color: Palette.panelHeader,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Text(
                 title,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                     color: Palette.white, fontWeight: FontWeight.w800, letterSpacing: 1.1, fontSize: 15),
               ),
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 child: FitText(
                   time,
                   style: TextStyle(color: timeColor, fontWeight: FontWeight.w800, fontSize: 96, height: 1.0),
                 ),
               ),
             ),
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: Center(child: pill)),
+            Padding(padding: EdgeInsets.only(bottom: 10), child: Center(child: pill)),
           ],
         ),
       ),

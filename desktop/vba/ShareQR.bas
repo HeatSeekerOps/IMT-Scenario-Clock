@@ -215,6 +215,13 @@ Private Function IsTrue(ByVal v As Variant) As Boolean
     IsTrue = (UCase$(Trim$(CStr(v))) = "TRUE")
 End Function
 
+Private Function ThemePart() As String
+    ' custom theme colours travel with the code; omitted for the default theme
+    Dim j As String
+    j = ClockEngine.ThemeJson()
+    If j <> "" Then ThemePart = ",""th"":" & j
+End Function
+
 Private Function SnapshotCore() As String
     Dim s As String, i As Long, isRun As Boolean, st As String, stIdx As Long
     Dim durMs As Double, endMs As Double, remMs As Double, flash As Long
@@ -226,7 +233,7 @@ Private Function SnapshotCore() As String
         ",""o"":" & JStr(CStr(N("sOpPeriod").Value)) & _
         ",""s"":" & JNum(NaiveMs(SetupStartSerial())) & _
         ",""w"":" & JNum(NumOr(N("sWarnMin").Value, 5)) & _
-        ",""f"":" & flash & "}"
+        ",""f"":" & flash & ThemePart() & "}"
 
     isRun = IsTrue(N("eScnRun").Value)
     s = s & ",""c"":[" & JNum(NaiveMs(NumOr(N("eScnBase").Value, SetupStartSerial()))) & "," & _

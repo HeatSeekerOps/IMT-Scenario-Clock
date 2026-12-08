@@ -266,6 +266,7 @@ class ClockSettings {
     this.autoSync = true,
     this.flashExpired = true,
     this.alarmsEnabled = true,
+    this.theme,
   }) : scenarioStart = scenarioStart ?? DateTime.utc(2026, 8, 14, 6);
 
   String banner;
@@ -278,6 +279,10 @@ class ClockSettings {
   bool autoSync;
   bool flashExpired;
   bool alarmsEnabled;
+
+  /// Six hex colours (background, panel, panel header, accent, text,
+  /// secondary text), or null for the default theme. Shared with followers.
+  List<String>? theme;
 
   int get warnUs => (warnMinutes * 60 * 1e6).round();
 
@@ -292,6 +297,7 @@ class ClockSettings {
         'autoSync': autoSync,
         'flashExpired': flashExpired,
         'alarmsEnabled': alarmsEnabled,
+        if (theme != null) 'theme': theme,
       };
 
   factory ClockSettings.fromJson(Map<String, dynamic> j) => ClockSettings(
@@ -307,5 +313,6 @@ class ClockSettings {
         autoSync: j['autoSync'] as bool? ?? true,
         flashExpired: j['flashExpired'] as bool? ?? true,
         alarmsEnabled: j['alarmsEnabled'] as bool? ?? true,
+        theme: (j['theme'] as List?)?.map((e) => e.toString()).toList(),
       );
 }
