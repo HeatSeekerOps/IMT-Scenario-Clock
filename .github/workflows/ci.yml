@@ -50,16 +50,47 @@ jobs:
           cache: true
       - name: Ensure platform folders
         run: tool/ci_run.sh "platform setup" tool/ensure_platforms.sh
+      # Release signing from repository secrets. Without them the build is
+      # signed with the debug key (fine for sideloading, not for Play).
+      - name: Set up release signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/app/upload-keystore.jks
+            {
+              echo "storeFile=upload-keystore.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            } > android/key.properties
+            echo "SIGNING=upload key" >> "$GITHUB_ENV"
+          else
+            echo "SIGNING=debug key (add the ANDROID_UPLOAD_* secrets for Play)" >> "$GITHUB_ENV"
+          fi
+          echo "Release signing: $(grep SIGNING "$GITHUB_ENV" | tail -1)"
       - name: Build APK
-        run: tool/ci_run.sh "flutter build apk" flutter build apk --release
+        run: tool/ci_run.sh "flutter build apk" flutter build apk --release --build-number=${{ github.run_number }}
+      - name: Build app bundle (Play upload)
+        run: tool/ci_run.sh "flutter build appbundle" flutter build appbundle --release --build-number=${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: imt-scenario-clock-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-      - name: Name APK for release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imt-scenario-clock-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+      - name: Name files for release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: cp build/app/outputs/flutter-apk/app-release.apk IMT-Scenario-Clock.apk
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk IMT-Scenario-Clock.apk
+          cp build/app/outputs/bundle/release/app-release.aab IMT-Scenario-Clock.aab
       # A release gives a direct, phone-friendly download (artifacts are zipped).
       - name: Publish release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -69,11 +100,14 @@ jobs:
           name: Android build ${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: 'true'
-          files: IMT-Scenario-Clock.apk
+          files: |
+            IMT-Scenario-Clock.apk
+            IMT-Scenario-Clock.aab
           body: |
-            Android APK built from ${{ github.sha }}.
-            On your phone: download IMT-Scenario-Clock.apk, open it, and allow installs from this source when asked.
-            Debug-signed for testing and sideloading (not for the Play Store).
+            Android build ${{ github.run_number }} (version code ${{ github.run_number }}) from ${{ github.sha }}.
+            Signed with: ${{ env.SIGNING }}.
+            - IMT-Scenario-Clock.apk: install directly on a phone (allow installs from this source when asked).
+            - IMT-Scenario-Clock.aab: upload to Google Play Console (only when signed with the upload key).
 
   ios:
     name: Build iOS (unsigned)

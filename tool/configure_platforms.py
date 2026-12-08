@@ -126,6 +126,9 @@ CAMERA_TEXT = "The camera scans the lead instructor's QR code so this device can
 
 
 def info_plist(s: str) -> str:
+    # No custom encryption: skips App Store export-compliance questions.
+    if "ITSAppUsesNonExemptEncryption" not in s:
+        s = s.replace("<dict>", "<dict>\n\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>", 1)
     if "NSCameraUsageDescription" not in s:
         s = s.replace(
             "<dict>",

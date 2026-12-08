@@ -75,6 +75,7 @@ test/          unit tests
 tool/          platform setup scripts used by CI
 desktop/       Excel version: VBA sources and build scripts (see desktop/README.md)
 assets/        bundled Excel workbook
+store/         store listing text, privacy policy, declarations, graphics, PUBLISHING.md
 ```
 
 ## Building
