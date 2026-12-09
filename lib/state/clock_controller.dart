@@ -68,6 +68,23 @@ class ClockController extends ChangeNotifier {
   /// Device preference: show the join QR code on the display.
   bool showShareQr = true;
 
+  /// Device preference: web address put in the QR as a join link. Null means
+  /// the default: this page's own address in the web version, none in the app.
+  String? joinLinkSetting;
+
+  /// The web address this device's QR links to ('' = bare code).
+  String get joinLink {
+    final s = joinLinkSetting?.trim();
+    if (s != null && s.isNotEmpty) return s.toLowerCase() == 'none' ? '' : s;
+    return kIsWeb ? webPageAddress : '';
+  }
+
+  /// This page's address without the fragment (web only).
+  static String get webPageAddress => Uri.base.removeFragment().toString();
+
+  /// Text encoded in the join QR code.
+  String get shareQrText => joinQrText(shareCode, joinLink);
+
   /// Bumped when the colour theme changes, so the app rebuilds its theme.
   final themeVersion = ValueNotifier<int>(0);
 
@@ -131,6 +148,7 @@ class ClockController extends ChangeNotifier {
         revIssuedUs = j['revIssuedUs'] as int? ?? 0;
         followedAtUs = j['followedAtUs'] as int?;
         showShareQr = j['showShareQr'] as bool? ?? true;
+        joinLinkSetting = j['joinLink'] as String?;
         return;
       } catch (e) {
         debugPrint('Stored state unreadable, starting fresh: $e');
@@ -175,6 +193,7 @@ class ClockController extends ChangeNotifier {
           'revIssuedUs': revIssuedUs,
           'followedAtUs': followedAtUs,
           'showShareQr': showShareQr,
+          'joinLink': joinLinkSetting,
         }),
       );
     });
@@ -365,7 +384,8 @@ class ClockController extends ChangeNotifier {
   }
 
   /// Device-only preferences; allowed for followers and never change the QR.
-  void updateLocal({bool? alarmsEnabled, bool? autoSync, bool? showQr}) {
+  void updateLocal({bool? alarmsEnabled, bool? autoSync, bool? showQr, String? joinLink}) {
+    if (joinLink != null) joinLinkSetting = joinLink.trim().isEmpty ? null : joinLink.trim();
     if (alarmsEnabled != null) settings.alarmsEnabled = alarmsEnabled;
     if (autoSync != null) settings.autoSync = autoSync;
     if (showQr != null) showShareQr = showQr;

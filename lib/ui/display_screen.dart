@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/clock_models.dart';
 import '../core/format.dart';
+import '../services/launch_link.dart';
 import '../state/clock_controller.dart';
 import 'fullscreen.dart';
 import 'settings_screen.dart';
@@ -29,6 +30,14 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Web version opened from a join link (e.g. scanned with the phone's own
+    // camera app): follow that lead straight away.
+    final code = takeLaunchJoinCode();
+    if (code != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) applyJoinCode(context, c, code);
+      });
+    }
   }
 
   @override

@@ -140,4 +140,25 @@ void main() {
       expect(r.settings.title, startsWith('ALL-HAZARDS'));
     });
   });
+
+  group('join links', () {
+    test('QR text is the bare code without a link, a link with one', () {
+      final code = encodeSnapshot(sample());
+      expect(joinQrText(code, ''), code);
+      expect(joinQrText(code, '  '), code);
+      expect(joinQrText(code, 'https://example.org/scenario-clock/'),
+          'https://example.org/scenario-clock/#$code');
+      // an old fragment on the address is replaced
+      expect(joinQrText(code, 'https://example.org/clock/?time=/t#/'), 'https://example.org/clock/?time=/t#$code');
+    });
+
+    test('scanned links and bare codes both decode', () {
+      final code = encodeSnapshot(sample());
+      expect(findShareCode(code), code);
+      expect(findShareCode('https://example.org/clock/index.html?v=3&time=x#$code'), code);
+      expect(findShareCode('https://example.org/'), isNull);
+      expect(decodeSnapshot('https://example.org/scenario-clock/#$code').rev, 7);
+      expect(decodeSnapshot('  $code\n').session, 'ABC234');
+    });
+  });
 }

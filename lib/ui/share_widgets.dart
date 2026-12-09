@@ -95,7 +95,7 @@ class ShareDrawer extends StatelessWidget {
                   style: TextStyle(color: Palette.muted),
                 ),
                 SizedBox(height: 16),
-                Expanded(child: Center(child: _QrBox(data: c.shareCode))),
+                Expanded(child: Center(child: _QrBox(data: c.shareQrText))),
                 SizedBox(height: 12),
                 Text(
                   _revLine(c),
@@ -198,7 +198,7 @@ void showBigQr(BuildContext context, ClockController c) {
               maxWidth: MediaQuery.of(ctx).size.shortestSide * 0.8,
               maxHeight: MediaQuery.of(ctx).size.shortestSide * 0.8,
             ),
-            child: _QrBox(data: c.shareCode),
+            child: _QrBox(data: c.shareQrText),
           ),
           SizedBox(height: 12),
           Text(_revLine(c), style: TextStyle(color: Palette.amber, fontWeight: FontWeight.w800, fontSize: 16)),
@@ -233,9 +233,10 @@ class _ScanScreenState extends State<ScanScreen> {
     for (final b in capture.barcodes) {
       final v = b.rawValue;
       if (v == null) continue;
-      if (v.startsWith(sharePrefix)) {
+      final code = findShareCode(v);
+      if (code != null) {
         _done = true;
-        Navigator.of(context).pop(v);
+        Navigator.of(context).pop(code);
         return;
       }
       setState(() => _hint = 'That QR code is not an IMT Scenario Clock code.');
@@ -281,6 +282,15 @@ class _ScanScreenState extends State<ScanScreen> {
 
 /// Scan, decide and apply. Shows the outcome as a snackbar.
 Future<void> joinFlow(BuildContext context, ClockController c) async {
+  final code = await Navigator.of(context).push<String>(
+    MaterialPageRoute(builder: (_) => ScanScreen()),
+  );
+  if (code == null || !context.mounted) return;
+  await applyJoinCode(context, c, code);
+}
+
+/// Decide and apply a code that was scanned or arrived in a join link.
+Future<void> applyJoinCode(BuildContext context, ClockController c, String code) async {
   final messenger = ScaffoldMessenger.of(context);
   void say(String m, {bool error = false}) => messenger
     ..hideCurrentSnackBar()
@@ -289,11 +299,6 @@ Future<void> joinFlow(BuildContext context, ClockController c) async {
       backgroundColor: error ? Palette.red : Palette.panelHeader,
       duration: Duration(seconds: 5),
     ));
-
-  final code = await Navigator.of(context).push<String>(
-    MaterialPageRoute(builder: (_) => ScanScreen()),
-  );
-  if (code == null || !context.mounted) return;
 
   final JoinCheck check;
   try {

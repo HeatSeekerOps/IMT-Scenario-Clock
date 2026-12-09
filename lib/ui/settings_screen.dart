@@ -25,6 +25,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final _incident = TextEditingController(text: c.settings.incident);
   late final _opPeriod = TextEditingController(text: c.settings.opPeriod);
   late final _warn = TextEditingController(text: _num(c.settings.warnMinutes));
+  late final _joinLink = TextEditingController(text: c.joinLinkSetting ?? '');
 
   static const _themeLabels = [
     'Background',
@@ -91,7 +92,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
-    for (final t in [_banner, _title, _incident, _opPeriod, _warn, ..._themeCtl]) {
+    for (final t in [_banner, _title, _incident, _opPeriod, _warn, _joinLink, ..._themeCtl]) {
       t.dispose();
     }
     super.dispose();
@@ -327,6 +328,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'the right edge also opens it. Coaches tap JOIN in their app and scan it to follow this clock.'),
                 value: c.showShareQr,
                 onChanged: (v) => c.updateLocal(showQr: v),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: TextField(
+                  controller: _joinLink,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    labelText: 'Join link (web version address)',
+                    hintText: kIsWeb ? ClockController.webPageAddress : 'https://example.org/scenario-clock/',
+                    helperMaxLines: 4,
+                    helperText: kIsWeb
+                        ? 'Leave blank to use this page. The QR code becomes a link, so any phone can join by '
+                            'scanning it with its own camera app. Enter "none" for a code-only QR.'
+                        : 'Optional. Enter where your web version is hosted and the QR code becomes a link, so '
+                            'phones without the app can join by scanning it with their own camera app.',
+                  ),
+                  onChanged: (v) => c.updateLocal(joinLink: v),
+                ),
               ),
               if (c.isFollower)
                 Padding(

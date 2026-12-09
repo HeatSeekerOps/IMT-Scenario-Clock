@@ -5,6 +5,8 @@
 // something (pause, jump, timer start, new event...).
 //
 // Format: "IMTC1." + base64url( raw-deflate( UTF-8 JSON ) ), no padding.
+// The QR may carry it bare or as a web link: https://site/clock/#IMTC1.xxx
+// (a link lets any phone's own camera app open the web version and join).
 // Times are milliseconds to keep it compact.
 
 import 'dart:convert';
@@ -85,10 +87,27 @@ String encodeSnapshot(ShareSnapshot s) {
   return sharePrefix + base64Url.encode(packed).replaceAll('=', '');
 }
 
-/// Throws [FormatException] if [code] is not a valid snapshot.
+/// Finds a share code in scanned text: the bare code, or a join link that
+/// carries it after '#'. Returns null if there is none.
+String? findShareCode(String text) {
+  final i = text.indexOf(sharePrefix);
+  if (i < 0) return null;
+  final rest = text.substring(i + sharePrefix.length);
+  final m = RegExp(r'^[A-Za-z0-9_-]*').firstMatch(rest)!;
+  return sharePrefix + m.group(0)!;
+}
+
+/// What goes in the QR: a join link when [linkBase] is set, else the bare code.
+String joinQrText(String code, String linkBase) {
+  final base = linkBase.trim().split('#').first;
+  return base.isEmpty ? code : '$base#$code';
+}
+
+/// Throws [FormatException] if [code] is not a valid snapshot. Accepts a
+/// join link as well as the bare code.
 ShareSnapshot decodeSnapshot(String code) {
-  final trimmed = code.trim();
-  if (!trimmed.startsWith(sharePrefix)) {
+  final trimmed = findShareCode(code);
+  if (trimmed == null) {
     throw const FormatException('Not an IMT Scenario Clock code');
   }
   try {

@@ -4,6 +4,17 @@
   <!-- Base = the folder this page is served from, so the app runs from any
        subfolder (e.g. /scenario-clock/ or inside the WordPress plugin). -->
   <script>document.write('<base href="' + location.pathname.replace(/[^\/]*$/, '') + '">');</script>
+  <!-- Join link (#IMTC1....): keep the code for the app, then take it out of
+       the address bar so the app's router never sees it and reloads don't re-join.
+       The part after # is never sent to the web server. -->
+  <script>
+    (function () {
+      var h = location.hash, i = h.indexOf('IMTC1.');
+      if (i < 0) return;
+      window.imtJoin = h.slice(i);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    })();
+  </script>
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1">

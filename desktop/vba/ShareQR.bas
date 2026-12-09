@@ -28,6 +28,7 @@ Private mEcl As String
 Private mBits() As Byte
 Private mBitLen As Long
 Private mBmpPath As String
+Private mLastLink As String   ' join link the current picture was drawn with
 
 '--------------------------------------------------------------------------
 ' Public entry points
@@ -64,6 +65,7 @@ Public Sub UpdateShare()
             Format$(CDate(NumOr(N("eRevIssued").Value, 0)), "hhnn")
 
     If Not needPic Then needPic = Not ShapeExists(ws, PIC_NAME)
+    If Not needPic Then needPic = (JoinUrl() <> mLastLink)
     If needPic Then DrawQr ws
     Exit Sub
 Fail:
@@ -127,6 +129,27 @@ Private Sub SetCell(ByVal nm As String, ByVal txt As String)
     If r.Cells(1, 1).NumberFormat <> "@" Then r.Cells(1, 1).NumberFormat = "@"
     If CStr(r.Cells(1, 1).Value) <> txt Then r.Cells(1, 1).Value = txt
 End Sub
+
+Private Function JoinUrl() As String
+    ' Setup > Join link. Older workbooks without the field simply get "".
+    On Error Resume Next
+    JoinUrl = Trim$(CStr(N("sJoinUrl").Value))
+End Function
+
+Private Function QrText() As String
+    ' A web link carrying the code after "#" lets phones join by scanning with
+    ' their own camera app (it opens the web version); otherwise the bare code.
+    Dim u As String, p As Long
+    u = JoinUrl()
+    p = InStr(u, "#")
+    If p > 0 Then u = Left$(u, p - 1)
+    If LCase$(u) = "none" Then u = ""
+    If u = "" Then
+        QrText = ShareCode()
+    Else
+        QrText = u & "#" & ShareCode()
+    End If
+End Function
 
 Private Function ShowQr() As Boolean
     ShowQr = (UCase$(Left$(Trim$(CStr(N("sShowQR").Value)), 1)) <> "N")
@@ -762,8 +785,9 @@ End Function
 Private Sub DrawQr(ByVal ws As Worksheet)
     Dim code As String, bytes() As Byte, area As Range, side As Double, oldPath As String
     Dim wasBig As Boolean
-    code = ShareCode()
-    bytes = StrConv(code, vbFromUnicode)   ' the code is plain ASCII
+    mLastLink = JoinUrl()
+    code = QrText()
+    bytes = StrConv(code, vbFromUnicode)   ' the code (and link) is plain ASCII
     EncodeQr bytes
     oldPath = mBmpPath
     mBmpPath = WriteBmp()

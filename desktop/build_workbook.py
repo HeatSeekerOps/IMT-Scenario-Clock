@@ -100,6 +100,7 @@ for i, (lbl, mins) in enumerate(timers, 1):
 field('sWarnMin', 'Warning threshold (minutes)', 5, s_in_num, 'Timer turns amber when this much time is left.')
 field('sFlash', 'Flash when a timer expires', 'Yes', s_in, 'Yes / No. Expired timers count overtime in red (+MM:SS).')
 field('sShowQR', 'Show join QR code', 'Yes', s_in, 'Yes / No. Coaches scan it with JOIN in the IMT Scenario Clock app to follow this clock.')
+field('sJoinUrl', 'Join link (web version address)', '', s_in, 'Optional, e.g. https://yoursite.org/scenario-clock/ . The QR becomes a link, so phones without the app can join with their own camera app.')
 
 setup.data_validation(names['sSpeed'], 2, names['sSpeed'], 2, {'validate': 'decimal', 'criteria': 'between', 'minimum': 0.01, 'maximum': 1440, 'error_message': 'Enter a speed greater than 0 (1 = real time).'})
 for i in (1, 2, 3):
