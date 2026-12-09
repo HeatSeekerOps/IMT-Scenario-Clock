@@ -175,7 +175,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     );
     final local = c.localNow;
     final clock = Text(
-      'LOCAL TIME   ${hms(local)}  ${local.timeZoneName}',
+      'LOCAL TIME   ${hms(local)}  ${tzAbbrev(local.timeZoneName)}',
       style: TextStyle(color: Palette.light, fontWeight: FontWeight.w700, fontSize: 16, fontFeatures: tabular),
     );
     final sync = _syncLabel();

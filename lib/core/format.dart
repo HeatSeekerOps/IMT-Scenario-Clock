@@ -54,3 +54,12 @@ int scenarioDay(DateTime current, DateTime start) {
   final b = DateTime.utc(start.year, start.month, start.day);
   return a.difference(b).inDays + 1;
 }
+
+/// Short time-zone label. Phones report "CST"; browsers often report
+/// "Central Standard Time", which becomes "CST".
+String tzAbbrev(String name) {
+  final n = name.trim();
+  if (!n.contains(' ')) return n;
+  if (n == 'Coordinated Universal Time') return 'UTC';
+  return n.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).map((w) => w[0].toUpperCase()).join();
+}

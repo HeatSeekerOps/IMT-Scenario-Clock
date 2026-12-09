@@ -38,6 +38,14 @@ void main() {
       expect(speedLabel(2.25), '2.25×');
     });
 
+    test('time zone labels', () {
+      expect(tzAbbrev('CST'), 'CST');
+      expect(tzAbbrev('Central Standard Time'), 'CST');
+      expect(tzAbbrev('Mountain Daylight Time'), 'MDT');
+      expect(tzAbbrev('Coordinated Universal Time'), 'UTC');
+      expect(tzAbbrev('GMT-06:00'), 'GMT-06:00');
+    });
+
     test('scenario day', () {
       final start = DateTime.utc(2026, 8, 14, 6);
       expect(scenarioDay(DateTime.utc(2026, 8, 14, 23, 59), start), 1);
