@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -257,15 +258,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _section('ALARMS AND TIME'),
               SwitchListTile(
                 title: Text('Alarms'),
-                subtitle: Text(c.exactAlarmsAllowed
+                subtitle: Text(!c.alarmsSupported
+                    ? 'In a web browser, warnings and expiries show on screen only while this page is open. '
+                        'Install the phone app for alarms that sound with the screen locked.'
+                    : c.exactAlarmsAllowed
                     ? 'Sound when timers warn/expire and at scenario events, even with the phone locked.'
                     : 'Exact alarms are blocked: allow "Alarms & reminders" for this app in Android settings.'),
                 value: s.alarmsEnabled,
                 onChanged: (v) => c.updateLocal(alarmsEnabled: v),
               ),
               SwitchListTile(
-                title: Text('Sync with US Naval Observatory at launch'),
-                subtitle: Text(c.syncMessage ?? 'Uses the USNO public NTP servers (UDP port 123).'),
+                title: Text('Sync with the ${ClockController.syncSourceName} at launch'),
+                subtitle: Text(c.syncMessage ??
+                    (kIsWeb ? 'Checks this device against the server hosting this page.' : 'Uses the USNO public NTP servers (UDP port 123).')),
                 value: s.autoSync,
                 onChanged: (v) => c.updateLocal(autoSync: v),
               ),

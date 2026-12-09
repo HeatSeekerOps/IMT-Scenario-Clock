@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io' show ZLibCodec;
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -111,5 +113,31 @@ void main() {
     final id = newSessionId(Random(1));
     expect(id.length, 6);
     expect(RegExp(r'^[A-HJ-NP-Z2-9]{6}$').hasMatch(id), isTrue);
+  });
+
+  group('codes from other builds still read', () {
+    String payload() {
+      final code = encodeSnapshot(sample());
+      var b64 = code.substring(sharePrefix.length);
+      b64 = b64.padRight((b64.length + 3) ~/ 4 * 4, '=');
+      final raw = ZLibCodec(raw: true).decode(base64Url.decode(b64));
+      return utf8.decode(raw);
+    }
+
+    test('earlier app builds (dart:io raw deflate)', () {
+      final packed = ZLibCodec(raw: true, level: 9).encode(utf8.encode(payload()));
+      final code = sharePrefix + base64Url.encode(packed).replaceAll('=', '');
+      expect(decodeSnapshot(code).rev, 7);
+    });
+
+    test('Excel workbook (stored deflate block)', () {
+      final data = utf8.encode(payload());
+      final n = data.length;
+      final stored = [1, n & 255, n >> 8, (~n) & 255, ((~n) >> 8) & 255, ...data];
+      final code = sharePrefix + base64Url.encode(stored).replaceAll('=', '');
+      final r = decodeSnapshot(code);
+      expect(r.session, 'ABC234');
+      expect(r.settings.title, startsWith('ALL-HAZARDS'));
+    });
   });
 }

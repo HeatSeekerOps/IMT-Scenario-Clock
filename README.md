@@ -43,6 +43,12 @@ time synchronised to the US Naval Observatory master clock.
   headers, accent, text, secondary text), in the app and the Excel workbook.
   The theme travels in the join QR code, so coach devices match the lead.
   Warning, running and expired colours stay fixed.
+- **Web version and WordPress plugin** – the same app runs in a browser: unzip
+  `IMT-Scenario-Clock-web.zip` into any web-server folder, or install
+  `imt-scenario-clock-wordpress.zip` and use the `[imt_scenario_clock]`
+  shortcode. Browsers can lead or follow by QR code like the phones. In a
+  browser, alarms show on screen only, and time is checked against the hosting
+  server rather than USNO directly.
 - **Presentation mode** – full screen, screen kept awake, sized for a
   projector or TV (landscape) or a tablet (portrait). Tap any panel for its
   controls.
@@ -77,6 +83,8 @@ lib/state/     ClockController: state, persistence, alarm rescheduling, sync
 lib/ui/        display screen, action sheets, setup screen
 test/          unit tests
 tool/          platform setup scripts used by CI
+web/           web shell (index.html, manifest, icons)
+wordpress/     WordPress plugin (PHP); web_extra/ standalone extras (time.php)
 desktop/       Excel version: VBA sources and build scripts (see desktop/README.md)
 assets/        bundled Excel workbook
 store/         store listing text, privacy policy, declarations, graphics, PUBLISHING.md

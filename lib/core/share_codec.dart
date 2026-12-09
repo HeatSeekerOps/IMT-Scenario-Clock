@@ -8,8 +8,9 @@
 // Times are milliseconds to keep it compact.
 
 import 'dart:convert';
-import 'dart:io' show ZLibCodec;
 import 'dart:math';
+
+import 'package:archive/archive.dart' show Deflate, Inflate;
 
 import 'clock_models.dart';
 
@@ -79,7 +80,8 @@ String encodeSnapshot(ShareSnapshot s) {
     ],
   };
   final raw = utf8.encode(jsonEncode(j));
-  final packed = ZLibCodec(raw: true, level: 9).encode(raw);
+  // raw DEFLATE (pure Dart, so the same code runs on phones and in browsers)
+  final packed = Deflate(raw, level: 9).getBytes();
   return sharePrefix + base64Url.encode(packed).replaceAll('=', '');
 }
 
@@ -92,7 +94,7 @@ ShareSnapshot decodeSnapshot(String code) {
   try {
     var b64 = trimmed.substring(sharePrefix.length);
     b64 = b64.padRight((b64.length + 3) ~/ 4 * 4, '=');
-    final raw = ZLibCodec(raw: true).decode(base64Url.decode(b64));
+    final raw = Inflate(base64Url.decode(b64)).getBytes();
     final j = jsonDecode(utf8.decode(raw)) as Map<String, dynamic>;
     final g = j['g'] as Map<String, dynamic>;
     final c = j['c'] as List;

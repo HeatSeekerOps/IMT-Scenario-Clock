@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Base = the folder this page is served from, so the app runs from any
+       subfolder (e.g. /scenario-clock/ or inside the WordPress plugin). -->
+  <script>document.write('<base href="' + location.pathname.replace(/[^\/]*$/, '') + '">');</script>
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scenario clock, stopwatch and countdown timers for incident management team courses and exercises.">
+  <meta name="theme-color" content="#0A1628">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Scenario Clock">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>IMT Scenario Clock</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0A1628; }
+    #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #8FA3BF; font: 600 16px/1.4 system-ui, sans-serif; letter-spacing: .08em; }
+  </style>
+</head>
+<body>
+  <div id="loading">LOADING SCENARIO CLOCK…</div>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

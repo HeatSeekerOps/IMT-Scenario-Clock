@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../core/clock_models.dart';
 import '../core/format.dart';
 import '../state/clock_controller.dart';
-import 'sheets.dart';
+import 'fullscreen.dart';
 import 'settings_screen.dart';
+import 'sheets.dart';
 import 'share_widgets.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -44,7 +44,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
 
   void _setPresenting(bool on) {
     setState(() => _presenting = on);
-    SystemChrome.setEnabledSystemUIMode(on ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
+    setFullscreen(on);
   }
 
   /// Followers cannot change the clock; explain instead of opening controls.
@@ -59,7 +59,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
 
   Future<void> _sync() async {
     final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(SnackBar(content: Text('Contacting US Naval Observatory time servers…')));
+    messenger.showSnackBar(SnackBar(content: Text('Contacting the ${ClockController.syncSourceName} for the time…')));
     final ok = await c.syncUsno();
     messenger
       ..hideCurrentSnackBar()
@@ -201,16 +201,16 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
     switch (c.syncStatus) {
       case SyncStatus.synced:
         final at = DateTime.fromMicrosecondsSinceEpoch(c.syncedAtUs ?? c.nowUs);
-        text = 'SYNCED TO USNO ${hhmm(at)}   ±${((c.syncAccuracyUs ?? 0) / 1e6).toStringAsFixed(3)} s';
+        text = 'SYNCED TO ${ClockController.syncSourceShort} ${hhmm(at)}   ±${((c.syncAccuracyUs ?? 0) / 1e6).toStringAsFixed(3)} s';
         color = Palette.syncGreen;
       case SyncStatus.syncing:
-        text = 'SYNCING WITH USNO…';
+        text = 'SYNCING WITH ${ClockController.syncSourceShort}…';
         color = Palette.warn;
       case SyncStatus.failed:
-        text = 'USNO UNREACHABLE  ·  DEVICE CLOCK';
+        text = '${ClockController.syncSourceShort} UNREACHABLE  ·  DEVICE CLOCK';
         color = Palette.muted;
       case SyncStatus.notSynced:
-        text = 'DEVICE CLOCK  ·  NOT SYNCED TO USNO';
+        text = 'DEVICE CLOCK  ·  NOT SYNCED TO ${ClockController.syncSourceShort}';
         color = Palette.muted;
     }
     return Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11, letterSpacing: 0.6));
@@ -440,7 +440,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
         scrollDirection: Axis.horizontal,
         child: Row(children: [
           btn('RESCAN LEAD', Icons.qr_code_scanner, () => joinFlow(context, c), primary: true),
-          btn('SYNC USNO', Icons.satellite_alt, _sync),
+          btn('SYNC ${ClockController.syncSourceShort}', Icons.satellite_alt, _sync),
           settingsBtn,
           btn('PRESENT', Icons.fullscreen, () => _setPresenting(true)),
           btn('STOP FOLLOWING', Icons.link_off, _confirmStopFollowing),
@@ -456,7 +456,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
         btn('+60', Icons.skip_next, () => c.scenarioJump(Duration(minutes: 60))),
         btn('SET TIME', Icons.schedule, () => pickScenarioTime(context, c)),
         btn('SPEED', Icons.speed, () => pickSpeed(context, c)),
-        btn('SYNC USNO', Icons.satellite_alt, _sync),
+        btn('SYNC ${ClockController.syncSourceShort}', Icons.satellite_alt, _sync),
         settingsBtn,
         btn('JOIN', Icons.qr_code_scanner, () => joinFlow(context, c)),
         btn('PRESENT', Icons.fullscreen, () => _setPresenting(true)),

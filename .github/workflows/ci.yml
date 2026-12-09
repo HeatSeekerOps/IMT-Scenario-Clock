@@ -35,8 +35,8 @@ jobs:
     name: Build Android APK
     needs: test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      signing: ${{ steps.sign.outputs.signing }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -53,6 +53,7 @@ jobs:
       # Release signing from repository secrets. Without them the build is
       # signed with the debug key (fine for sideloading, not for Play).
       - name: Set up release signing
+        id: sign
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
@@ -67,47 +68,60 @@ jobs:
               echo "keyAlias=$KEY_ALIAS"
               echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
             } > android/key.properties
-            echo "SIGNING=upload key" >> "$GITHUB_ENV"
+            echo "signing=upload key" >> "$GITHUB_OUTPUT"
           else
-            echo "SIGNING=debug key (add the ANDROID_UPLOAD_* secrets for Play)" >> "$GITHUB_ENV"
+            echo "signing=debug key (add the ANDROID_UPLOAD_* secrets for Play)" >> "$GITHUB_OUTPUT"
           fi
-          echo "Release signing: $(grep SIGNING "$GITHUB_ENV" | tail -1)"
       - name: Build APK
         run: tool/ci_run.sh "flutter build apk" flutter build apk --release --build-number=${{ github.run_number }}
       - name: Build app bundle (Play upload)
         run: tool/ci_run.sh "flutter build appbundle" flutter build appbundle --release --build-number=${{ github.run_number }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: imt-scenario-clock-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: imt-scenario-clock-aab
-          path: build/app/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-      - name: Name files for release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Collect
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk IMT-Scenario-Clock.apk
-          cp build/app/outputs/bundle/release/app-release.aab IMT-Scenario-Clock.aab
-      # A release gives a direct, phone-friendly download (artifacts are zipped).
-      - name: Publish release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v2
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/IMT-Scenario-Clock.apk
+          cp build/app/outputs/bundle/release/app-release.aab dist/IMT-Scenario-Clock.aab
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Android build ${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
-          make_latest: 'true'
-          files: |
-            IMT-Scenario-Clock.apk
-            IMT-Scenario-Clock.aab
-          body: |
-            Android build ${{ github.run_number }} (version code ${{ github.run_number }}) from ${{ github.sha }}.
-            Signed with: ${{ env.SIGNING }}.
-            - IMT-Scenario-Clock.apk: install directly on a phone (allow installs from this source when asked).
-            - IMT-Scenario-Clock.aab: upload to Google Play Console (only when signed with the upload key).
+          name: android
+          path: dist/
+          if-no-files-found: error
+
+  web:
+    name: Build web + WordPress plugin
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Build web app
+        # Everything (including the CanvasKit renderer) is bundled, so the
+        # app also works on intranets without access to Google's CDN.
+        run: tool/ci_run.sh "flutter build web" flutter build web --release --no-web-resources-cdn --build-number=${{ github.run_number }}
+      - name: Package
+        run: |
+          set -e
+          mkdir -p dist pkg
+          # standalone folder for any web server
+          mkdir -p pkg/scenario-clock
+          cp -r build/web/. pkg/scenario-clock/
+          cp web_extra/time.php web_extra/README.txt LICENSE pkg/scenario-clock/
+          (cd pkg && zip -qr ../dist/IMT-Scenario-Clock-web.zip scenario-clock)
+          # WordPress plugin
+          cp -r wordpress/imt-scenario-clock pkg/
+          mkdir -p pkg/imt-scenario-clock/app
+          cp -r build/web/. pkg/imt-scenario-clock/app/
+          (cd pkg && zip -qr ../dist/imt-scenario-clock-wordpress.zip imt-scenario-clock)
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: dist/
+          if-no-files-found: error
 
   ios:
     name: Build iOS (unsigned)
@@ -124,3 +138,36 @@ jobs:
         run: tool/ci_run.sh "platform setup" tool/ensure_platforms.sh
       - name: Build iOS
         run: tool/ci_run.sh "flutter build ios" flutter build ios --release --no-codesign
+
+  release:
+    name: Publish release
+    needs: [android, web]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -la dist
+      # A release gives direct, phone-friendly downloads (artifacts are zipped).
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: 'true'
+          files: |
+            dist/IMT-Scenario-Clock.apk
+            dist/IMT-Scenario-Clock.aab
+            dist/IMT-Scenario-Clock-web.zip
+            dist/imt-scenario-clock-wordpress.zip
+          body: |
+            Build ${{ github.run_number }} (version code ${{ github.run_number }}) from ${{ github.sha }}.
+            Android signed with: ${{ needs.android.outputs.signing }}.
+            - IMT-Scenario-Clock.apk: install directly on an Android phone (allow installs from this source when asked).
+            - IMT-Scenario-Clock.aab: upload to Google Play Console (only when signed with the upload key).
+            - imt-scenario-clock-wordpress.zip: WordPress → Plugins → Add New → Upload Plugin. Shortcode [imt_scenario_clock].
+            - IMT-Scenario-Clock-web.zip: unzip into any folder on a web server (HTTPS for the QR scanner).

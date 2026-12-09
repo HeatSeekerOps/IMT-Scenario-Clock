@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +18,12 @@ class AlarmService {
   bool _exactAllowed = true;
 
   bool get exactAlarmsAllowed => _exactAllowed;
+
+  /// Whether alarms are scheduled with the operating system on this platform.
+  bool get supported => !kIsWeb && (_isAndroid || _isIOS);
+
+  static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
+  static bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 
   static const _alarmChannel = AndroidNotificationDetails(
     'timer_alarms',
@@ -56,7 +61,8 @@ class AlarmService {
 
   Future<void> init() async {
     if (_ready) return;
-    if (!(Platform.isAndroid || Platform.isIOS)) return;
+    // OS alarms exist only on phones; the web version alerts on screen only.
+    if (kIsWeb || !(_isAndroid || _isIOS)) return;
     try {
       tzdata.initializeTimeZones();
       await _plugin.initialize(const InitializationSettings(
@@ -77,14 +83,14 @@ class AlarmService {
   Future<void> requestPermissions() async {
     if (!_ready) return;
     try {
-      if (Platform.isAndroid) {
+      if (_isAndroid) {
         final android =
             _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
         await android?.requestNotificationsPermission();
         final canExact = await android?.canScheduleExactNotifications() ?? true;
         if (!canExact) await android?.requestExactAlarmsPermission();
         _exactAllowed = await android?.canScheduleExactNotifications() ?? true;
-      } else if (Platform.isIOS) {
+      } else if (_isIOS) {
         await _plugin
             .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
             ?.requestPermissions(alert: true, badge: false, sound: true);

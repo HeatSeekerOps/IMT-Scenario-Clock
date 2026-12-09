@@ -1,0 +1,40 @@
+=== IMT Scenario Clock ===
+Contributors: heatseekerops
+Tags: clock, timer, countdown, training, exercise
+Requires at least: 6.0
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: Apache-2.0
+License URI: https://www.apache.org/licenses/LICENSE-2.0
+
+Scenario clock, stopwatch and countdown timers for incident management team courses and exercises.
+
+== Description ==
+
+Puts the IMT Scenario Clock on any page: a big-screen scenario clock with time compression, a stopwatch,
+countdown timers with warning and overtime states, scenario events, custom colours, and a JOIN QR code so
+phones running the IMT Scenario Clock app (or other browsers) can follow the same clock.
+
+* Shortcode: `[imt_scenario_clock]` (options: `height="900px"`, `link="no"`)
+* Direct full-screen address: Settings → IMT Scenario Clock
+* Time endpoint: `/wp-json/imt-clock/v1/time` (the web app corrects the browser clock against the server)
+
+== Installation ==
+
+1. Plugins → Add New → Upload Plugin → choose imt-scenario-clock-wordpress.zip → Install → Activate.
+2. Add `[imt_scenario_clock]` to a page, or open the direct address from Settings → IMT Scenario Clock.
+3. Serve the site over HTTPS so the JOIN camera scanner works.
+
+== Frequently Asked Questions ==
+
+= Do alarms sound when the phone is locked? =
+Not in a browser. Use the IMT Scenario Clock phone app for alarms; the web clock shows warnings on screen.
+
+= How accurate is the time? =
+The web clock corrects the browser's clock against this server. Keep the server synchronised with NTP.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release.

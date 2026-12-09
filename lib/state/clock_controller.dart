@@ -48,6 +48,10 @@ class ClockController extends ChangeNotifier {
   int? syncAccuracyUs;
   String? syncMessage;
 
+  /// "USNO" on phones (NTP), "SERVER" in the web version (hosting server).
+  static const syncSourceShort = kIsWeb ? 'SERVER' : 'USNO';
+  static const syncSourceName = NtpService.sourceName;
+
   // ---- sharing ----
   ClockRole role = ClockRole.lead;
   String sessionId = '';
@@ -204,6 +208,9 @@ class ClockController extends ChangeNotifier {
   }
 
   bool get exactAlarmsAllowed => _alarms.exactAlarmsAllowed;
+
+  /// False in the web version: browsers cannot schedule alarms with the OS.
+  bool get alarmsSupported => _alarms.supported;
 
   // --------------------------------------------------------------- scenario
 
@@ -402,8 +409,10 @@ class ClockController extends ChangeNotifier {
     final result = await _ntp.syncUsno();
     if (result == null) {
       syncStatus = SyncStatus.failed;
-      syncMessage = 'Could not reach the US Naval Observatory time servers. '
-          'The network may block NTP (UDP port 123). The clock is running on this device\'s own time.';
+      syncMessage = kIsWeb
+          ? 'Could not reach the site server\'s time endpoint. The clock is running on this device\'s own time.'
+          : 'Could not reach the US Naval Observatory time servers. '
+              'The network may block NTP (UDP port 123). The clock is running on this device\'s own time.';
       notifyListeners();
       return false;
     }
@@ -414,11 +423,11 @@ class ClockController extends ChangeNotifier {
     syncAccuracyUs = result.sample.accuracyUs;
     final off = result.sample.offsetUs / 1e6;
     final dir = off.abs() < 0.0005
-        ? 'matches USNO time'
+        ? 'matches ${result.isUsno ? 'USNO' : 'server'} time'
         : off > 0
             ? 'was ${off.toStringAsFixed(3)} s slow'
             : 'was ${(-off).toStringAsFixed(3)} s fast';
-    syncMessage = 'Synced to UTC(USNO) via ${result.server}. This device $dir. '
+    syncMessage = '${result.isUsno ? 'Synced to UTC(USNO)' : 'Synced to the site server clock'} via ${result.server}. This device $dir. '
         'Accuracy ±${(result.sample.accuracyUs / 1e6).toStringAsFixed(3)} s.';
     _changed(shared: false);
     return true;

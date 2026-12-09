@@ -55,7 +55,7 @@ void showScenarioSheet(BuildContext context, ClockController c, {required VoidCa
           _action(ctx, Icons.skip_next, 'Forward 60 minutes', () => c.scenarioJump(Duration(minutes: 60))),
           _action(ctx, Icons.schedule, 'Set scenario date and time…', () => pickScenarioTime(context, c)),
           _action(ctx, Icons.speed, 'Clock speed (${speedLabel(c.scenario.speed)})…', () => pickSpeed(context, c)),
-          _action(ctx, Icons.satellite_alt, 'Sync with US Naval Observatory', onSync),
+          _action(ctx, Icons.satellite_alt, 'Sync with the ${ClockController.syncSourceName}', onSync),
           _action(ctx, Icons.restart_alt, 'Reset to start time (${hhmm(c.settings.scenarioStart)})', () async {
             if (!c.scenario.running ||
                 await _confirm(context, 'Reset scenario clock?',
