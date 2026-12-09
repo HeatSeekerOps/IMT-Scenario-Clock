@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IMT Scenario Clock Privacy</title>
-<meta name="claude:search" content="Privacy policy for the IMT Scenario Clock mobile app published by HeatSeekerOps. A plain, single-column legal page explaining that the app collects no personal data, how the camera, QR sharing, notifications and US Naval Observatory time sync work, and how to get in touch.">
+<meta name="claude:search" content="Privacy policy for the IMT Scenario Clock phone app, web version and WordPress plugin published by HeatSeekerOps. A plain, single-column legal page explaining that no personal data is collected, that clock data stays on the device or in the browser, and how the camera, QR sharing, notifications, time sync and web server requests work.">
 <style>
 /* VOICE: plain, formal policy; IDEA: a well-set memo; PICTURE: none, the text is the content;
    COLOUR and TYPE: black on white (night: light on near-black), Source Serif 4 body, Inter headings;
@@ -29,25 +29,34 @@ footer{border-top:1px solid var(--rule);margin-top:44px;padding-top:16px;color:v
 <body>
 <main>
 <h1>IMT Scenario Clock privacy policy</h1>
-<p class="meta">Effective 8 December 2026 · Publisher: HeatSeekerOps</p>
+<p class="meta">Effective 9 December 2026 · Publisher: HeatSeekerOps · Covers the phone app (Android, iOS), the web version and the WordPress plugin</p>
 
-<div class="summary"><p><strong>The app collects no personal information.</strong> It has no accounts, no analytics, no advertising and no third-party tracking, and it does not sell or share data.</p></div>
+<div class="summary"><p><strong>IMT Scenario Clock collects no personal information</strong>, in the phone app or the web version. It has no accounts, no analytics, no advertising and no third-party tracking, and it does not sell or share data. Clock data stays on your device or in your browser.</p></div>
 
 <h2>What stays on your device</h2>
 <ul>
-<li><strong>Clock setup and state</strong> (course title, incident name, timer labels and durations, scenario events, clock and timer times) is saved on the device so the clock survives the app being closed. It leaves the device only as described under QR sharing.</li>
+<li><strong>Clock setup and state</strong> (course title, incident name, colour theme, timer labels and durations, scenario events, clock and timer times) is saved on the device so the clock survives the app being closed. In the web version it is saved in the browser's local storage. It leaves the device only as described under QR sharing.</li>
 <li><strong>Camera.</strong> Used only when you tap JOIN, to scan another instructor's QR code. Images are processed on the device and are not saved or sent anywhere.</li>
-<li><strong>Notifications and alarms.</strong> Timer and scenario-event alarms are scheduled with the device's own notification system.</li>
+<li><strong>Notifications and alarms.</strong> In the phone app, timer and scenario-event alarms are scheduled with the device's own notification system. The web version shows warnings on screen only.</li>
 </ul>
 
 <h2>QR sharing</h2>
 <p>The QR code shown by the app contains the clock setup listed above, with no names, contact details or device identifiers. Anyone who scans it receives that setup, so only display what you are comfortable sharing in the room.</p>
 
 <h2>Time synchronisation</h2>
-<p>If you use Sync USNO, or leave automatic sync on, the app sends a standard time request (NTP) to the US Naval Observatory's public time servers. Like any internet request, this reveals your device's IP address to those servers. The request contains no personal information.</p>
+<p><strong>Phone app:</strong> if you use Sync USNO, or leave automatic sync on, the app sends a standard time request (NTP) to the US Naval Observatory's public time servers. Like any internet request, this reveals your device's IP address to those servers. The request contains no personal information.</p>
+<p><strong>Web version:</strong> the clock asks the server that hosts the page for the current time (the WordPress plugin's time endpoint or the <code>time.php</code> file). The request carries only a random number that prevents caching, and the reply is the server's time. Nothing about your clock is sent.</p>
+
+<h2>Web version and WordPress plugin</h2>
+<ul>
+<li><strong>Nothing is stored on the web server.</strong> The web version and the WordPress plugin create no accounts, database tables, settings records or uploaded files. Each browser keeps its own clock; clearing the browser's site data for the website erases it.</li>
+<li><strong>What the hosting server receives</strong> is the same as for any web page: requests for the app's files and the time checks described above. If the website keeps access logs, those requests appear there with the IP address, browser type and time, as they would for any page. Those logs belong to the organisation that runs the website and follow its own policies; IMT Scenario Clock adds no personal information to them.</li>
+<li><strong>Outside requests.</strong> The web engine may try to download a fallback font from Google's font servers, and the QR scanner may load its decoding code from a public content delivery network the first time the camera is opened. These requests reveal the browser's IP address to those providers, as any web request does; no clock data is sent with them.</li>
+<li><strong>Camera.</strong> The browser asks for permission before the JOIN scanner can use the camera. Images are processed in the browser and are not saved or sent anywhere.</li>
+</ul>
 
 <h2>Excel workbook</h2>
-<p>The app includes an Excel workbook that you can choose to send through your device's share menu (email, messaging, file storage). What happens to it after that is governed by the service you choose.</p>
+<p>The phone app includes an Excel workbook that you can choose to send through your device's share menu (email, messaging, file storage); the web version offers it as a download from the hosting server. What happens to it after that is governed by the service or device you choose. The workbook stores its setup inside the file itself.</p>
 
 <h2>Children</h2>
 <p>The app is a professional training tool and is not directed at children.</p>
@@ -55,7 +64,7 @@ footer{border-top:1px solid var(--rule);margin-top:44px;padding-top:16px;color:v
 <h2>Changes and contact</h2>
 <p>Changes to this policy will be posted on this page with a new effective date. Questions about this policy can be sent to HeatSeekerOps through the contact address listed on the app's store page.</p>
 
-<footer>IMT Scenario Clock · HeatSeekerOps</footer>
+<footer>IMT Scenario Clock · HeatSeekerOps · Previous version effective 8 December 2026 (phone app only)</footer>
 </main>
 </body>
 </html>
