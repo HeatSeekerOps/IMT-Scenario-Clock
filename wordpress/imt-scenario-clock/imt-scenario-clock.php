@@ -3,7 +3,7 @@
  * Plugin Name:       IMT Scenario Clock
  * Plugin URI:        https://github.com/HeatSeekerOps/IMT-Scenario-Clock
  * Description:       Scenario clock, stopwatch and countdown timers for incident management team courses and exercises. Add it to a page with the shortcode [imt_scenario_clock].
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            HeatSeekerOps
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('IMTSC_VERSION', '1.0.0');
+define('IMTSC_VERSION', '1.1.0');
 
 /**
  * Time endpoint used by the web app to correct the browser clock:
