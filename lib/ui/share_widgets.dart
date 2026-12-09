@@ -148,22 +148,32 @@ class _QrBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Larger codes use lower error correction so modules stay big enough to
+    // scan off a projector.
+    final ecl = data.length < 700 ? QrErrorCorrectLevel.M : QrErrorCorrectLevel.L;
+    final check = QrValidator.validate(data: data, version: QrVersions.auto, errorCorrectionLevel: ecl);
+    final modules = check.qrCode?.moduleCount ?? 57;
     return AspectRatio(
       aspectRatio: 1,
-      child: Container(
-        color: Colors.white,
-        padding: EdgeInsets.all(6),
-        child: QrImageView(
-          data: data,
-          version: QrVersions.auto,
-          // Larger codes use lower error correction so modules stay big
-          // enough to scan off a projector.
-          errorCorrectionLevel: data.length < 700 ? QrErrorCorrectLevel.M : QrErrorCorrectLevel.L,
-          backgroundColor: Colors.white,
-          padding: EdgeInsets.zero,
-          gapless: true,
-        ),
-      ),
+      child: LayoutBuilder(builder: (context, box) {
+        final side = box.biggest.shortestSide;
+        // Scanners need a white quiet zone of 4 modules around the code; without
+        // it the dark panel merges with the edge modules and phones can't find
+        // the corner markers.
+        final quiet = side * 4 / (modules + 8);
+        return Container(
+          color: Colors.white,
+          padding: EdgeInsets.all(quiet),
+          child: QrImageView(
+            data: data,
+            version: QrVersions.auto,
+            errorCorrectionLevel: ecl,
+            backgroundColor: Colors.white,
+            padding: EdgeInsets.zero,
+            gapless: true,
+          ),
+        );
+      }),
     );
   }
 }
