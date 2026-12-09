@@ -77,6 +77,7 @@ const tabular = [FontFeature.tabularFigures()];
 ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
+    fontFamily: 'AppSans',
     brightness: Brightness.dark,
     colorScheme: ColorScheme.fromSeed(
       seedColor: Palette.amber,

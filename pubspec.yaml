@@ -31,3 +31,21 @@ flutter:
   uses-material-design: true
   assets:
     - assets/desktop/IMT-Scenario-Clock.xlsm
+    - assets/fonts/OFL.txt
+  # Bundled so the web version never needs Google's font servers (intranets)
+  # and every platform looks the same.
+  fonts:
+    - family: AppSans
+      fonts:
+        - asset: assets/fonts/Roboto-400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Roboto-700Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Roboto-800ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Roboto-900Black.ttf
+          weight: 900

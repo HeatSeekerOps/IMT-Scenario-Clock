@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'state/clock_controller.dart';
@@ -8,6 +10,9 @@ import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Roboto (font)'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
   final controller = await ClockController.load();
   runApp(ScenarioClockApp(controller: controller));
   appReady();
