@@ -115,7 +115,7 @@ setup.data_validation(names['sStartDate'], 2, names['sStartDate'], 2, {'validate
 section('HOW TO USE')
 howto = [
     ('Enable macros', 'The clock runs on macros. If Excel shows a yellow or red security bar, close the file, right-click it in File Explorer > Properties > tick Unblock > OK, then reopen and click Enable Content.'),
-    ('Scenario clock', 'START / PAUSE / RESET on the Clock sheet. -15 / +15 / +60 MIN jump the scenario forward or back. SET TIME takes 0600 (today in scenario) or 2026-08-15 0600.'),
+    ('Scenario clock', 'START / PAUSE / RESET on the Clock sheet. -15 / +15 / +60 MIN jump the scenario forward or back. NOW sets it to the current local time and runs it at real time (1x), for timing a real session or room change. SET TIME takes 0600 (today in scenario) or 2026-08-15 0600.'),
     ('Stopwatch', 'START / STOP toggles; RESET clears it to 00:00:00.'),
     ('Countdown timers', 'START / PAUSE toggles; RESET reloads the duration; SET changes the label and minutes. A timer turns amber at the warning threshold, then red and counts overtime.'),
     ('Big screen', 'PRESENTATION MODE (or Ctrl+Shift+P) goes full screen and zooms the clock to fit; the facilitator buttons sit below the visible area. Ctrl+Shift+P again to exit.'),
@@ -259,9 +259,9 @@ clock.write('B20', 'SCENARIO CLOCK', ctl_lbl)
 clock.set_row(19, 18, bg); clock.set_row(20, 34, bg)
 scn_buttons = [('START', 'ScenarioStart'), ('PAUSE', 'ScenarioPause'), ('RESET', 'ScenarioReset'),
                ('- 15 MIN', 'ScenarioMinus15'), ('+ 15 MIN', 'ScenarioPlus15'), ('+ 60 MIN', 'ScenarioPlus60'),
-               ('SET TIME...', 'ScenarioSetTime')]
+               ('NOW', 'ScenarioNow'), ('SET TIME...', 'ScenarioSetTime')]
 x0 = x_of('B'); total = x_of('U') - x0
-bw, gap = 118, 8
+bw, gap = 112, 8
 for k, (cap, mac) in enumerate(scn_buttons):
     clock.insert_button('A21', {'macro': f'ClockEngine.{mac}', 'caption': cap, 'width': bw, 'height': 36,
                                 'x_offset': x0 + k * (bw + gap), 'y_offset': 4})
