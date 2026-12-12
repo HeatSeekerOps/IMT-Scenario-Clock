@@ -1,0 +1,62 @@
+name: Railway site
+
+# Builds the web app for static hosting (no time sync, no time.php) and
+# publishes the files to the railway-site branch. Railway Websites watches
+# that branch and serves it from its CDN.
+
+on:
+  push:
+    branches: [railway-web]
+  workflow_dispatch:
+
+concurrency:
+  group: railway-site
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.32.x'
+
+jobs:
+  build:
+    name: Build and publish static site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Get packages
+        run: tool/ci_run.sh "pub get" flutter pub get
+      - name: Analyze
+        run: tool/ci_run.sh "flutter analyze" flutter analyze --no-fatal-infos
+      - name: Unit tests
+        run: tool/ci_run.sh "flutter test" flutter test
+      - name: Build web app (time sync off)
+        run: >-
+          tool/ci_run.sh "flutter build web" flutter build web --release
+          --no-web-resources-cdn
+          --dart-define=TIME_SYNC=false
+          --build-number=${{ github.run_number }}
+      - name: Add Railway files
+        run: |
+          set -e
+          cp web_railway/_headers build/web/_headers
+          cp LICENSE build/web/LICENSE.txt
+          # Fail early if anything breaks Railway's static limits (25 MiB per file).
+          big=$(find build/web -type f -size +25M)
+          if [ -n "$big" ]; then echo "::error::Files over 25 MiB: $big"; exit 1; fi
+          du -sh build/web
+      - name: Publish to railway-site branch
+        run: |
+          set -e
+          cd build/web
+          git init -q -b railway-site
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Static site build ${{ github.run_number }} from ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" railway-site

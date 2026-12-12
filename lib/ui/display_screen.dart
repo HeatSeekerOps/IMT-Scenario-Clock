@@ -207,6 +207,10 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
   Widget _syncLabel() {
     String text;
     Color color;
+    if (!ClockController.timeSyncEnabled) {
+      return Text('DEVICE CLOCK',
+          style: TextStyle(color: Palette.muted, fontWeight: FontWeight.w700, fontSize: 11, letterSpacing: 0.6));
+    }
     switch (c.syncStatus) {
       case SyncStatus.synced:
         final at = DateTime.fromMicrosecondsSinceEpoch(c.syncedAtUs ?? c.nowUs);
@@ -449,7 +453,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
         scrollDirection: Axis.horizontal,
         child: Row(children: [
           btn('RESCAN LEAD', Icons.qr_code_scanner, () => joinFlow(context, c), primary: true),
-          btn('SYNC ${ClockController.syncSourceShort}', Icons.satellite_alt, _sync),
+          if (ClockController.timeSyncEnabled) btn('SYNC ${ClockController.syncSourceShort}', Icons.satellite_alt, _sync),
           settingsBtn,
           btn('PRESENT', Icons.fullscreen, () => _setPresenting(true)),
           btn('STOP FOLLOWING', Icons.link_off, _confirmStopFollowing),
@@ -465,7 +469,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
         btn('+60', Icons.skip_next, () => c.scenarioJump(Duration(minutes: 60))),
         btn('SET TIME', Icons.schedule, () => pickScenarioTime(context, c)),
         btn('SPEED', Icons.speed, () => pickSpeed(context, c)),
-        btn('SYNC ${ClockController.syncSourceShort}', Icons.satellite_alt, _sync),
+        if (ClockController.timeSyncEnabled) btn('SYNC ${ClockController.syncSourceShort}', Icons.satellite_alt, _sync),
         settingsBtn,
         btn('JOIN', Icons.qr_code_scanner, () => joinFlow(context, c)),
         btn('PRESENT', Icons.fullscreen, () => _setPresenting(true)),

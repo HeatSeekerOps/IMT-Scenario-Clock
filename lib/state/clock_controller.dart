@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/alarm_plan.dart';
+import '../core/build_flags.dart';
 import '../core/clock_models.dart';
 import '../core/share_codec.dart';
 import '../services/alarm_service.dart';
@@ -51,6 +52,10 @@ class ClockController extends ChangeNotifier {
   /// "USNO" on phones (NTP), "SERVER" in the web version (hosting server).
   static const syncSourceShort = kIsWeb ? 'SERVER' : 'USNO';
   static const syncSourceName = NtpService.sourceName;
+
+  /// False in static-host builds (--dart-define=TIME_SYNC=false): no time
+  /// requests are made and the sync controls are hidden.
+  static const timeSyncEnabled = kTimeSync;
 
   // ---- sharing ----
   ClockRole role = ClockRole.lead;
@@ -123,7 +128,7 @@ class ClockController extends ChangeNotifier {
     await _alarms.init();
     await _alarms.requestPermissions();
     await _reschedule();
-    if (settings.autoSync) unawaited(syncUsno());
+    if (timeSyncEnabled && settings.autoSync) unawaited(syncUsno());
   }
 
   void _restore() {
@@ -422,7 +427,7 @@ class ClockController extends ChangeNotifier {
   }
 
   Future<bool> syncUsno() async {
-    if (syncStatus == SyncStatus.syncing) return false;
+    if (!timeSyncEnabled || syncStatus == SyncStatus.syncing) return false;
     syncStatus = SyncStatus.syncing;
     syncMessage = null;
     notifyListeners();

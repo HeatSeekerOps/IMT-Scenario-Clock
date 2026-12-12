@@ -256,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
 
-              _section('ALARMS AND TIME'),
+              _section(ClockController.timeSyncEnabled ? 'ALARMS AND TIME' : 'ALARMS'),
               SwitchListTile(
                 title: Text('Alarms'),
                 subtitle: Text(!c.alarmsSupported
@@ -268,6 +268,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 value: s.alarmsEnabled,
                 onChanged: (v) => c.updateLocal(alarmsEnabled: v),
               ),
+              if (ClockController.timeSyncEnabled) ...[
               SwitchListTile(
                 title: Text('Sync with the ${ClockController.syncSourceName} at launch'),
                 subtitle: Text(c.syncMessage ??
@@ -283,6 +284,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onPressed: c.syncStatus == SyncStatus.syncing ? null : () => c.syncUsno(),
                 ),
               ),
+              ],
 
               _section('DESKTOP VERSION (EXCEL)'),
               Padding(
