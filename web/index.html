@@ -84,8 +84,23 @@
           clearInterval(timer);
           pct = 100;
           draw();
+        },
+        // Startup failed: stop the bar and say why, so it can be reported.
+        fail: function (err) {
+          if (!document.getElementById('loading')) return; // app already running
+          clearInterval(timer);
+          fill.style.background = '#DA3633';
+          var msg = err && (err.message || err.reason || err) || 'unknown error';
+          if (msg && msg.message) msg = msg.message;
+          step.textContent = 'Could not start: ' + String(msg).slice(0, 300);
+          hint.textContent = 'Reload the page to try again. If it keeps failing, send this message to the site owner.';
+          hint.style.visibility = 'visible';
         }
       };
+      window.addEventListener('error', function (e) {
+        window.imtLoading.fail(e.error || e.message || ('Could not load ' + ((e.target && (e.target.src || e.target.href)) || 'a file')));
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) { window.imtLoading.fail(e.reason); });
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
