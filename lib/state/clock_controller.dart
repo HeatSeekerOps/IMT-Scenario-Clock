@@ -158,11 +158,15 @@ class ClockController extends ChangeNotifier {
     scenario = ScenarioClock(base: settings.scenarioStart, speed: settings.speed);
     stopwatch = StopwatchModel();
     timers = [
-      CountdownModel(id: 't1', label: 'OPERATIONS BRIEFING', durationUs: _min(30)),
-      CountdownModel(id: 't2', label: 'TACTICS MEETING', durationUs: _min(45)),
-      CountdownModel(id: 't3', label: 'PLANNING MEETING', durationUs: _min(30)),
+      CountdownModel(id: 't1', label: 'SNACK TABLE RESUPPLY', durationUs: _min(30)),
+      CountdownModel(id: 't2', label: 'KAZOO ACCOUNTABILITY CHECK', durationUs: _min(45)),
+      CountdownModel(id: 't3', label: 'SPARKLING CIDER BRIEFING', durationUs: _min(30)),
     ];
-    events = [];
+    events = [
+      ScenarioEvent(id: 'e1', label: 'INJECT: DOG EATS THE PARTY MIX', at: DateTime.utc(2026, 12, 31, 20)),
+      ScenarioEvent(id: 'e2', label: 'GRANDPA NAP WINDOW OPENS', at: DateTime.utc(2026, 12, 31, 22)),
+      ScenarioEvent(id: 'e3', label: 'BALL DROP — ALL HANDS ON NOISEMAKERS', at: DateTime.utc(2027, 1, 1)),
+    ];
     _idCounter = 100;
     role = ClockRole.lead;
     sessionId = newSessionId();
