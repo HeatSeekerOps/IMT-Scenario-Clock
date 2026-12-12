@@ -71,10 +71,23 @@
         pct += (s.to - pct) * 0.04; // eases toward the stage target, never past it
         draw();
       }, 100);
-      setTimeout(function () { hint.style.visibility = 'visible'; }, 20000);
+      var errors = [], failed = false;
+      function errText(err) {
+        var m = err && (err.message || err.reason || err) || 'unknown error';
+        if (m && m.message) m = m.message;
+        return String(m).slice(0, 200);
+      }
+      function details() {
+        return errors.length ? ' Details: ' + errors.slice(0, 3).join(' | ') : '';
+      }
+      setTimeout(function () {
+        if (failed) return;
+        hint.textContent = 'This is taking longer than usual. Check the connection, or reload the page.' + details();
+        hint.style.visibility = 'visible';
+      }, 20000);
       window.imtLoading = {
         step: function (i) {
-          if (i <= stage || i >= stages.length) return;
+          if (failed || i <= stage || i >= stages.length) return;
           stage = i;
           pct = Math.max(pct, stages[i].at);
           step.textContent = stages[i].text;
@@ -85,22 +98,27 @@
           pct = 100;
           draw();
         },
+        // Something went wrong: keep it for the details line.
+        note: function (err) {
+          if (errors.length < 10) errors.push(errText(err));
+        },
         // Startup failed: stop the bar and say why, so it can be reported.
         fail: function (err) {
           if (!document.getElementById('loading')) return; // app already running
+          failed = true;
           clearInterval(timer);
           fill.style.background = '#DA3633';
-          var msg = err && (err.message || err.reason || err) || 'unknown error';
-          if (msg && msg.message) msg = msg.message;
-          step.textContent = 'Could not start: ' + String(msg).slice(0, 300);
-          hint.textContent = 'Reload the page to try again. If it keeps failing, send this message to the site owner.';
+          step.textContent = 'Could not start: ' + errText(err);
+          hint.textContent = 'Reload the page to try again. If it keeps failing, send this message to the site owner.' + details();
           hint.style.visibility = 'visible';
         }
       };
+      // Errors before the app runs are kept and shown with the slow-load note;
+      // a failed startup (flutter_bootstrap.js) shows them at once.
       window.addEventListener('error', function (e) {
-        window.imtLoading.fail(e.error || e.message || ('Could not load ' + ((e.target && (e.target.src || e.target.href)) || 'a file')));
+        window.imtLoading.note(e.error || e.message || ('could not load ' + ((e.target && (e.target.src || e.target.href)) || 'a file')));
       }, true);
-      window.addEventListener('unhandledrejection', function (e) { window.imtLoading.fail(e.reason); });
+      window.addEventListener('unhandledrejection', function (e) { window.imtLoading.note(e.reason); });
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
