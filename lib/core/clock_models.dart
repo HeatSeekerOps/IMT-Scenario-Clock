@@ -256,10 +256,10 @@ class ScenarioEvent {
 /// User-editable settings.
 class ClockSettings {
   ClockSettings({
-    this.banner = 'EXERCISE  ·  EXERCISE  ·  EXERCISE',
-    this.title = 'ALL-HAZARDS IMT COURSE — FUNCTIONAL EXERCISE',
-    this.incident = 'NORTH SHORE COMPLEX',
-    this.opPeriod = 'OPERATIONAL PERIOD 2  ·  0600–1800',
+    this.banner = 'EXERCISE  ·  EXERCISE  ·  NO ACTUAL CONFETTI WAS HARMED',
+    this.title = 'NEW YEAR\'S EVE IMT — FUNCTIONAL PARTY EXERCISE',
+    this.incident = 'GREAT CONFETTI COMPLEX',
+    this.opPeriod = 'OPERATIONAL PERIOD 1  ·  1800–0100',
     DateTime? scenarioStart,
     this.speed = 1.0,
     this.warnMinutes = 5,
@@ -267,7 +267,7 @@ class ClockSettings {
     this.flashExpired = true,
     this.alarmsEnabled = true,
     this.theme,
-  }) : scenarioStart = scenarioStart ?? DateTime.utc(2026, 8, 14, 6);
+  }) : scenarioStart = scenarioStart ?? DateTime.utc(2026, 12, 31, 18);
 
   String banner;
   String title;
