@@ -267,6 +267,18 @@ class ClockController extends ChangeNotifier {
     _changed();
   }
 
+  /// Set the scenario clock to the current local time and run it at 1×, so
+  /// it can time a real event (moving between rooms or sessions) with the
+  /// event alerts firing at the real times.
+  void scenarioStartNow() {
+    if (isFollower) return;
+    final l = localNow;
+    final naive = DateTime.utc(l.year, l.month, l.day, l.hour, l.minute, l.second, l.millisecond, l.microsecond);
+    scenario.startAt(naive, nowUs);
+    settings.speed = 1.0;
+    _changed();
+  }
+
   void setSpeed(double s) {
     if (isFollower) return;
     scenario.setSpeed(s, nowUs);

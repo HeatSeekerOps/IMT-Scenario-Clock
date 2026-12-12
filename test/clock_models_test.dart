@@ -19,6 +19,16 @@ void main() {
       expect(c.at(1000 + 90 * sec), start.add(const Duration(seconds: 90)));
     });
 
+    test('startAt shows the given time and runs at real time', () {
+      final c = ScenarioClock(base: start, speed: 4)..start(0);
+      final now = DateTime.utc(2026, 12, 12, 14, 5);
+      c.startAt(now, 30 * minute);
+      expect(c.running, isTrue);
+      expect(c.speed, 1.0);
+      expect(c.at(30 * minute), now);
+      expect(c.at(40 * minute), now.add(const Duration(minutes: 10)));
+    });
+
     test('pause then resume keeps elapsed time', () {
       final c = ScenarioClock(base: start)..start(0);
       c.pause(10 * minute);
