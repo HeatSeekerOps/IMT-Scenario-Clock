@@ -423,6 +423,24 @@ Public Sub ScenarioPlus60()
     ScenarioJump 60
 End Sub
 
+Public Sub ScenarioNow()
+    ' Use the current local time and run at real time (1x), to time a real
+    ' event such as moving between rooms or sessions.
+    If IsOn(E("eScnRun").Value) Then
+        If MsgBox("Set the scenario clock to the current local time and run it at real time (1x)?", _
+                  vbQuestion + vbYesNo, "Use Current Time") <> vbYes Then Exit Sub
+    End If
+    Dim nowVal As Double
+    nowVal = RealNow()
+    E("sSpeed").Value = 1          ' so a later PAUSE / START keeps real time
+    E("eScnBase").Value = nowVal
+    E("eScnBaseReal").Value = nowVal
+    E("eScnSpeed").Value = 1
+    E("eScnRun").Value = True
+    StartTicker
+    RefreshDisplay
+End Sub
+
 Public Sub ScenarioSetTime()
     Dim resp As String, t As String, newVal As Double, cur As Double
     cur = CurrentScenario()
