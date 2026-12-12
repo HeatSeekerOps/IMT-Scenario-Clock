@@ -463,6 +463,7 @@ class _DisplayScreenState extends State<DisplayScreen> with WidgetsBindingObserv
         btn('-15', Icons.fast_rewind, () => c.scenarioJump(Duration(minutes: -15))),
         btn('+15', Icons.fast_forward, () => c.scenarioJump(Duration(minutes: 15))),
         btn('+60', Icons.skip_next, () => c.scenarioJump(Duration(minutes: 60))),
+        btn('NOW', Icons.update, () => scenarioStartNow(context, c)),
         btn('SET TIME', Icons.schedule, () => pickScenarioTime(context, c)),
         btn('SPEED', Icons.speed, () => pickSpeed(context, c)),
         btn('SYNC ${ClockController.syncSourceShort}', Icons.satellite_alt, _sync),

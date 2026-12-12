@@ -64,6 +64,15 @@ class ScenarioClock {
     baseRealUs = nowUs;
   }
 
+  /// Show [t] and run at real time from [nowUs]: with [t] the current local
+  /// time, the clock follows the wall clock and events alert at real times.
+  void startAt(DateTime t, int nowUs) {
+    base = t;
+    baseRealUs = nowUs;
+    speed = 1.0;
+    running = true;
+  }
+
   /// Change speed without the displayed time jumping.
   void setSpeed(double newSpeed, int nowUs) {
     if (newSpeed <= 0) throw ArgumentError.value(newSpeed, 'speed', 'must be > 0');

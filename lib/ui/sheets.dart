@@ -53,6 +53,7 @@ void showScenarioSheet(BuildContext context, ClockController c, {required VoidCa
           _action(ctx, Icons.fast_rewind, 'Back 15 minutes', () => c.scenarioJump(Duration(minutes: -15))),
           _action(ctx, Icons.fast_forward, 'Forward 15 minutes', () => c.scenarioJump(Duration(minutes: 15))),
           _action(ctx, Icons.skip_next, 'Forward 60 minutes', () => c.scenarioJump(Duration(minutes: 60))),
+          _action(ctx, Icons.update, 'Use current time and start now', () => scenarioStartNow(context, c)),
           _action(ctx, Icons.schedule, 'Set scenario date and time…', () => pickScenarioTime(context, c)),
           _action(ctx, Icons.speed, 'Clock speed (${speedLabel(c.scenario.speed)})…', () => pickSpeed(context, c)),
           _action(ctx, Icons.satellite_alt, 'Sync with the ${ClockController.syncSourceName}', onSync),
@@ -91,6 +92,18 @@ Future<DateTime?> pickNaiveDateTime(BuildContext context, DateTime initial, {Str
   );
   if (time == null) return null;
   return DateTime.utc(date.year, date.month, date.day, time.hour, time.minute);
+}
+
+/// "Use current time and start now". Asks first if the scenario is running,
+/// since its current time would be replaced.
+Future<void> scenarioStartNow(BuildContext context, ClockController c) async {
+  if (c.scenario.running &&
+      !await _confirm(context, 'Use the current time?',
+          'The scenario clock jumps to the current local time and runs at real time (1×). '
+          'Events then alert at their real times.')) {
+    return;
+  }
+  c.scenarioStartNow();
 }
 
 Future<void> pickScenarioTime(BuildContext context, ClockController c) async {
