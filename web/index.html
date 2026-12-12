@@ -30,12 +30,64 @@
   <title>IMT Scenario Clock</title>
   <style>
     html, body { margin: 0; height: 100%; background: #0A1628; }
-    #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      color: #8FA3BF; font: 600 16px/1.4 system-ui, sans-serif; letter-spacing: .08em; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 14px; color: #8FA3BF; font: 600 16px/1.4 system-ui, sans-serif;
+      letter-spacing: .08em; text-align: center; padding: 0 24px; }
+    #loading .bar { width: min(320px, 70vw); height: 6px; border-radius: 3px; background: #1B2A44; overflow: hidden; }
+    #loading .fill { height: 100%; width: 0; background: #F2A900; border-radius: 3px; transition: width .3s ease-out; }
+    #loading .step { font-size: 12px; font-weight: 500; color: #6B7F9C; letter-spacing: .06em; min-height: 1.4em; }
+    #loading .hint { font-size: 12px; font-weight: 500; color: #6B7F9C; letter-spacing: .02em; max-width: 340px;
+      visibility: hidden; }
   </style>
 </head>
 <body>
-  <div id="loading">LOADING SCENARIO CLOCK…</div>
+  <div id="loading" role="progressbar" aria-label="Loading scenario clock" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div>LOADING SCENARIO CLOCK…</div>
+    <div class="bar"><div class="fill"></div></div>
+    <div class="step">Downloading the app</div>
+    <div class="hint">This is taking longer than usual. Check the connection, or reload the page.</div>
+  </div>
+  <script>
+    // Staged progress for the loading screen. Flutter can't report download
+    // bytes, so each startup stage has a target and the bar eases toward it,
+    // jumping ahead as each stage really finishes. The app removes #loading
+    // once it is running.
+    (function () {
+      var el = document.getElementById('loading');
+      if (!el) return;
+      var fill = el.querySelector('.fill'), step = el.querySelector('.step'), hint = el.querySelector('.hint');
+      var stages = [
+        { at: 0,  to: 60, text: 'Downloading the app' },
+        { at: 60, to: 90, text: 'Starting the display engine' },
+        { at: 90, to: 99, text: 'Opening the clock' }
+      ];
+      var stage = 0, pct = 0;
+      function draw() {
+        fill.style.width = pct.toFixed(1) + '%';
+        el.setAttribute('aria-valuenow', Math.round(pct));
+      }
+      var timer = setInterval(function () {
+        var s = stages[stage];
+        pct += (s.to - pct) * 0.04; // eases toward the stage target, never past it
+        draw();
+      }, 100);
+      setTimeout(function () { hint.style.visibility = 'visible'; }, 20000);
+      window.imtLoading = {
+        step: function (i) {
+          if (i <= stage || i >= stages.length) return;
+          stage = i;
+          pct = Math.max(pct, stages[i].at);
+          step.textContent = stages[i].text;
+          draw();
+        },
+        done: function () {
+          clearInterval(timer);
+          pct = 100;
+          draw();
+        }
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
