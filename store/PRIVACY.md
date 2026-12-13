@@ -68,5 +68,4 @@ The app is a professional training tool and is not directed at children.
 ## Changes and contact
 
 Changes to this policy will be posted at this address with a new effective
-date. Questions can be sent to HeatSeekerOps through the contact address listed
-on the app's store page.
+date. Questions can be sent to HeatSeekerOps at support@droppointone.com.

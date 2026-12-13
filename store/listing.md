@@ -14,7 +14,7 @@ noted; every field below fits.
 
 **Price:** Free. No ads, no in-app purchases.
 
-**Support / contact email:** _to be added_ (required by both stores)
+**Support / contact email:** support@droppointone.com
 
 **Privacy policy URL:** the published `PRIVACY.md` page (see PUBLISHING.md)
 
