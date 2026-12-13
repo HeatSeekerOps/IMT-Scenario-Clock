@@ -4,7 +4,7 @@ Tags: clock, timer, countdown, training, exercise
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: Apache-2.0
 License URI: https://www.apache.org/licenses/LICENSE-2.0
 
@@ -34,7 +34,14 @@ Not in a browser. Use the IMT Scenario Clock phone app for alarms; the web clock
 = How accurate is the time? =
 The web clock corrects the browser's clock against this server. Keep the server synchronised with NTP.
 
+= Where do I get help? =
+Email support@droppointone.com.
+
 == Changelog ==
+
+= 1.1.1 =
+* Support contact: support@droppointone.com (also in the app's Setup > About).
+* Loading screen shows progress, and the reason if the clock can't start.
 
 = 1.1.0 =
 * Join QR code now has a proper white border so phones can scan it.

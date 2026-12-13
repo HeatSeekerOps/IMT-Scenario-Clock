@@ -125,6 +125,7 @@ howto = [
     ('Theme', 'Change the six hex colours under THEME (e.g. #0B3D2E). The clock repaints within a second, and phones that scan the join code take the same colours. Warning amber, running green and expired red stay fixed so alarms always look the same.'),
     ('Two screens', 'For a projector on an extended display: View > New Window, drag the new window to the projector, maximise it and use View > Zoom to Selection on A1:U15. Run the buttons from the laptop window.'),
     ('If the clock stops', 'Clicking any button restarts the one-second ticker. Times are calculated from the computer clock, so a pause in screen updates never loses time.'),
+    ('Support', 'Questions or problems: support@droppointone.com'),
 ]
 for k, v in howto:
     setup.write(row, 1, k, s_key)

@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../core/app_info.dart';
 import '../core/format.dart';
 import '../services/desktop_share.dart';
 import '../state/clock_controller.dart';
@@ -368,8 +370,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   applicationName: 'IMT Scenario Clock',
                   applicationVersion: '1.0.0',
                   applicationLegalese: '© 2026 HeatSeekerOps\nLicensed under the Apache License 2.0.\n'
-                      'Not affiliated with or endorsed by any government agency.',
+                      'Not affiliated with or endorsed by any government agency.\n'
+                      'Support: $kSupportEmail',
                 ),
+              ),
+              ListTile(
+                leading: Icon(Icons.mail_outline, color: Palette.amber),
+                title: Text('Contact support'),
+                subtitle: Text(kSupportEmail),
+                onTap: () => _emailSupport(context),
               ),
 
               if (!c.isFollower) _section('RESET'),
@@ -399,5 +408,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         },
       ),
     );
+  }
+}
+
+/// Opens an email to support; if no mail app opens, copies the address.
+Future<void> _emailSupport(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final uri = Uri(scheme: 'mailto', path: kSupportEmail, query: 'subject=IMT%20Scenario%20Clock');
+  var opened = false;
+  try {
+    opened = await launchUrl(uri);
+  } catch (_) {}
+  if (!opened) {
+    await Clipboard.setData(const ClipboardData(text: kSupportEmail));
+    messenger.showSnackBar(const SnackBar(content: Text('Copied $kSupportEmail')));
   }
 }

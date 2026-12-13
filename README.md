@@ -90,6 +90,10 @@ assets/        bundled Excel workbook
 store/         store listing text, privacy policy, declarations, graphics, PUBLISHING.md
 ```
 
+## Support
+
+Questions or problems: support@droppointone.com
+
 ## Building
 
 Requires Flutter 3.32 or later.
