@@ -72,16 +72,16 @@ def field(name, label, value, fmt, note):
     row += 1
 
 section('DISPLAY TEXT')
-field('sBanner', 'Banner text', 'EXERCISE  ·  EXERCISE  ·  EXERCISE', s_in, 'Amber strip across the top of the clock. Clear it to show a plain bar.')
-field('sTitle', 'Course / exercise title', 'ALL-HAZARDS IMT COURSE  —  FUNCTIONAL EXERCISE', s_in, 'Large heading. Example value — replace with your course name.')
-field('sIncident', 'Incident name', 'NORTH SHORE COMPLEX', s_in, 'Example value. Shown under the title.')
-field('sOpPeriod', 'Operational period', 'OPERATIONAL PERIOD 2  ·  0600–1800', s_in, 'Free text shown next to the incident name.')
+field('sBanner', 'Banner text', 'EXERCISE  ·  EXERCISE  ·  NO ACTUAL CONFETTI WAS HARMED', s_in, 'Amber strip across the top of the clock. Clear it to show a plain bar.')
+field('sTitle', 'Course / exercise title', "NEW YEAR'S EVE IMT  —  FUNCTIONAL PARTY EXERCISE", s_in, 'Large heading. Example value — replace with your course name.')
+field('sIncident', 'Incident name', 'GREAT CONFETTI COMPLEX', s_in, 'Example value. Shown under the title.')
+field('sOpPeriod', 'Operational period', 'OPERATIONAL PERIOD 1  ·  1800–0100', s_in, 'Free text shown next to the incident name.')
 field('sTZ', 'Local time zone label', 'CST', s_in, 'Label for the real-world clock (e.g. CST, CDT, MST).')
 field('sAutoSync', 'Sync with USNO on open', 'Yes', s_in, 'Yes / No. Checks this PC against the US Naval Observatory master clock when the workbook opens.')
 
 section('SCENARIO CLOCK')
-field('sStartDate', 'Scenario start date', datetime.datetime(2026, 8, 14), s_in_date, 'Date the scenario begins. SCENARIO DAY counts from here.')
-field('sStartTime', 'Scenario start time (24 h)', datetime.datetime(1899, 12, 31, 6, 0), s_in_time, 'Time the clock shows after RESET. Type 06:00, 18:30, etc.')
+field('sStartDate', 'Scenario start date', datetime.datetime(2026, 12, 31), s_in_date, 'Date the scenario begins. SCENARIO DAY counts from here.')
+field('sStartTime', 'Scenario start time (24 h)', datetime.datetime(1899, 12, 31, 18, 0), s_in_time, 'Time the clock shows after RESET. Type 06:00, 18:30, etc.')
 field('sSpeed', 'Clock speed (× real time)', 1, s_in_num, '1 = real time. 2 = scenario runs twice as fast, 0.5 = half speed. Safe to change mid-run; the clock does not jump.')
 
 section('THEME (HEX COLOURS)')
@@ -93,7 +93,7 @@ for i, (nm, label, hexv) in enumerate(theme):
     setup.write(names[nm], 4, '', wb.add_format({'bg_color': hexv, 'border': 1, 'border_color': '#C9CED6'}))
 
 section('COUNTDOWN TIMERS')
-timers = [('OPERATIONS BRIEFING', 30), ('TACTICS MEETING', 45), ('PLANNING MEETING', 30)]
+timers = [('SNACK TABLE RESUPPLY', 30), ('KAZOO ACCOUNTABILITY CHECK', 45), ('SPARKLING CIDER BRIEFING', 30)]
 for i, (lbl, mins) in enumerate(timers, 1):
     field(f'sT{i}Label', f'Timer {i} label', lbl, s_in, 'Panel heading on the clock.' if i == 1 else '')
     field(f'sT{i}Min', f'Timer {i} duration (minutes)', mins, s_in_num, 'Decimals allowed: 1.5 = 1 min 30 s. A running timer picks up a new duration when it is RESET.' if i == 1 else '')
@@ -115,7 +115,7 @@ setup.data_validation(names['sStartDate'], 2, names['sStartDate'], 2, {'validate
 section('HOW TO USE')
 howto = [
     ('Enable macros', 'The clock runs on macros. If Excel shows a yellow or red security bar, close the file, right-click it in File Explorer > Properties > tick Unblock > OK, then reopen and click Enable Content.'),
-    ('Scenario clock', 'START / PAUSE / RESET on the Clock sheet. -15 / +15 / +60 MIN jump the scenario forward or back. NOW sets it to the current local time and runs it at real time (1x), for timing a real session or room change. SET TIME takes 0600 (today in scenario) or 2026-08-15 0600.'),
+    ('Scenario clock', 'START / PAUSE / RESET on the Clock sheet. -15 / +15 / +60 MIN jump the scenario forward or back. NOW sets it to the current local time and runs it at real time (1x), for timing a real session or room change. SET TIME takes 2330 (today in scenario) or 2027-01-01 0030.'),
     ('Stopwatch', 'START / STOP toggles; RESET clears it to 00:00:00.'),
     ('Countdown timers', 'START / PAUSE toggles; RESET reloads the duration; SET changes the label and minutes. A timer turns amber at the warning threshold, then red and counts overtime.'),
     ('Big screen', 'PRESENTATION MODE (or Ctrl+Shift+P) goes full screen and zooms the clock to fit; the facilitator buttons sit below the visible area. Ctrl+Shift+P again to exit.'),
@@ -137,7 +137,7 @@ for k, v in howto:
 e_hdr = wb.add_format({'font_name': FONT, 'bold': True})
 e_num = wb.add_format({'font_name': FONT, 'num_format': '0.000000000'})
 eng.write('A1', 'Clock engine state — maintained by macros. Do not edit.', e_hdr)
-start_dt = datetime.datetime(2026, 8, 14, 6, 0)
+start_dt = datetime.datetime(2026, 12, 31, 18, 0)
 start_serial = (start_dt - datetime.datetime(1899, 12, 30)).total_seconds() / 86400
 estate = [('eScnRun', False), ('eScnBase', start_serial), ('eScnBaseReal', 0), ('eScnSpeed', 1),
           ('eSwRun', False), ('eSwStart', 0), ('eSwAccum', 0),
@@ -176,15 +176,15 @@ for r in range(0, 40):
 
 # banner
 clock.merge_range('B2:T2', '', F(bold=True, font_size=13, font_color=INK, bg_color=AMBER, align='center'))
-clock.write_formula('B2', '=IF(LEN(sBanner)=0," ",sBanner)', F(bold=True, font_size=13, font_color=INK, bg_color=AMBER, align='center'), 'EXERCISE  ·  EXERCISE  ·  EXERCISE')
+clock.write_formula('B2', '=IF(LEN(sBanner)=0," ",sBanner)', F(bold=True, font_size=13, font_color=INK, bg_color=AMBER, align='center'), 'EXERCISE  ·  EXERCISE  ·  NO ACTUAL CONFETTI WAS HARMED')
 
 # title rows
 clock.merge_range('B4:N4', '', F(bold=True, font_size=26))
-clock.write_formula('B4', '=sTitle', F(bold=True, font_size=26), 'ALL-HAZARDS IMT COURSE  —  FUNCTIONAL EXERCISE')
+clock.write_formula('B4', '=sTitle', F(bold=True, font_size=26), "NEW YEAR'S EVE IMT  —  FUNCTIONAL PARTY EXERCISE")
 clock.merge_range('O4:T4', 'LOCAL TIME   07:32:15  CST', F(bold=True, font_size=16, font_color=LIGHT, align='right'))
 sub_fmt = F(font_size=15, font_color=MUTED, bottom=2, bottom_color=AMBER)
 clock.merge_range('B5:T5', '', sub_fmt)
-clock.write_formula('B5', '=UPPER(sIncident)&"     |     "&UPPER(sOpPeriod)', sub_fmt, 'NORTH SHORE COMPLEX     |     OPERATIONAL PERIOD 2  ·  0600–1800')
+clock.write_formula('B5', '=UPPER(sIncident)&"     |     "&UPPER(sOpPeriod)', sub_fmt, 'GREAT CONFETTI COMPLEX     |     OPERATIONAL PERIOD 1  ·  1800–0100')
 
 # scenario clock panel (rows 7-9)
 clock.merge_range('B7:F7', 'SCENARIO TIME', F(bold=True, font_size=15, font_color=MUTED, bg_color=CLOCK_PANEL, indent=1))
@@ -192,8 +192,8 @@ clock.write('G7', '', F(bg_color=CLOCK_PANEL))
 clock.merge_range('H7:J7', 'REAL TIME  1×', F(bold=True, font_size=12, bg_color=IDLE, align='center'))
 clock.write('K7', '', F(bg_color=CLOCK_PANEL))
 clock.merge_range('L7:O7', 'II  PAUSED', F(bold=True, font_size=13, font_color=INK, bg_color=AMBER, align='center'))
-clock.merge_range('B8:O8', '06:00:00', F(bold=True, font_size=160, bg_color=CLOCK_PANEL, align='center'))
-clock.merge_range('B9:O9', 'FRIDAY  14 AUGUST 2026     ·     SCENARIO DAY 1', F(bold=True, font_size=18, font_color=AMBER, bg_color=CLOCK_PANEL, align='center'))
+clock.merge_range('B8:O8', '18:00:00', F(bold=True, font_size=160, bg_color=CLOCK_PANEL, align='center'))
+clock.merge_range('B9:O9', 'THURSDAY  31 DECEMBER 2026     ·     SCENARIO DAY 1', F(bold=True, font_size=18, font_color=AMBER, bg_color=CLOCK_PANEL, align='center'))
 # join QR panel (picture placed by the ShareQR macro)
 clock.merge_range('Q7:T7', 'SCAN TO JOIN', F(bold=True, font_size=13, bg_color=PANEL_HDR, align='center'))
 clock.merge_range('Q8:T8', '', F(bg_color=PANEL))
@@ -229,7 +229,7 @@ for c1, c2, key, ti in panels:
 # footer
 foot = F(font_size=10, font_color=MUTED)
 clock.merge_range('B15:N15', '', foot)
-clock.write_formula('B15', '="SCENARIO START  "&UPPER(TEXT(sStartDate,"dd mmm yyyy"))&"  "&TEXT(sStartTime,"hhmm")&"     ·     TIMER WARNING AT "&sWarnMin&" MIN"', foot, 'SCENARIO START  14 AUG 2026  0600     ·     TIMER WARNING AT 5 MIN')
+clock.write_formula('B15', '="SCENARIO START  "&UPPER(TEXT(sStartDate,"dd mmm yyyy"))&"  "&TEXT(sStartTime,"hhmm")&"     ·     TIMER WARNING AT "&sWarnMin&" MIN"', foot, 'SCENARIO START  31 DEC 2026  1800     ·     TIMER WARNING AT 5 MIN')
 clock.merge_range('O15:T15', 'PC CLOCK  \u00b7  NOT SYNCED TO USNO', F(bold=True, font_size=10, font_color=MUTED, align='right'))
 wb.define_name('dSync', '=Clock!$O$15:$T$15')
 
