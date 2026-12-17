@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/agenda_import.dart';
 import '../core/alarm_plan.dart';
 import '../core/build_flags.dart';
 import '../core/clock_models.dart';
@@ -377,6 +378,38 @@ class ClockController extends ChangeNotifier {
     e.label = label.trim().toUpperCase();
     e.at = at;
     _changed();
+  }
+
+  /// Adds events read from a pasted agenda as one change. With [replace],
+  /// the existing events are removed first.
+  void eventsImport(List<AgendaEvent> items, {bool replace = false}) {
+    if (isFollower) return;
+    if (replace) events.clear();
+    for (final e in items) {
+      events.add(ScenarioEvent(id: _newId('e'), label: e.label, at: e.at));
+    }
+    _changed();
+  }
+
+  /// Length of the join QR text if [items] were imported, to warn before a
+  /// big agenda makes the QR code too dense to scan.
+  int shareQrLengthWith(List<AgendaEvent> items, {bool replace = false}) {
+    var id = _idCounter;
+    final evs = [
+      if (!replace) ...events,
+      for (final e in items) ScenarioEvent(id: 'e${++id}', label: e.label, at: e.at),
+    ];
+    final snap = ShareSnapshot(
+      session: sessionId,
+      rev: rev + 1,
+      issuedUs: revIssuedUs,
+      settings: settings,
+      scenario: scenario,
+      stopwatch: stopwatch,
+      timers: timers,
+      events: evs,
+    );
+    return joinQrText(encodeSnapshot(snap), joinLink).length;
   }
 
   void eventRemove(ScenarioEvent e) {
