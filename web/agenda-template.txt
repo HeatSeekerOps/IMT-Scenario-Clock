@@ -5,7 +5,8 @@
 #   3/4, 3/4/2027, Mar 4, Tuesday March 4, Tuesday.
 # - TIME is the start time: 0800, 08:00, 8:00 AM, 8am. A range such as
 #   0800-0830 uses the start.
-# - ITEM, WHO and any other cells become the event name.
+# - ITEM, WHO and any other cells become the event name. Durations
+#   such as "- 45 min" are left out of the name.
 # - Lines starting with # are ignored. Tab-separated rows (a table copied
 #   from Word or Excel) work too.
 Day 1

@@ -165,6 +165,28 @@ Day 2
       expect(r.events[2].label.endsWith('…'), isTrue);
     });
 
+    test('a real meeting agenda: day headings, durations, bullets, plain lines', () {
+      final r = parse(_meeting);
+      expect(r.events.length, 32);
+      expect(r.skipped.where((s) => s.reason == 'detail').length, 10);
+      expect(r.skipped.where((s) => s.reason != 'detail'), isEmpty);
+      final day = {for (final e in r.events) e.at.day};
+      expect(day, {17, 18, 19});
+      expect(r.events.first.at, DateTime.utc(2026, 2, 17, 10));
+      expect(r.events.first.label, 'INTRODUCTION — SPEAKER A');
+      expect(r.events[4].label, 'LUNCH');
+      expect(r.events.firstWhere((e) => e.label.startsWith('AVIATION')).label, 'AVIATION — SPEAKER G, ET. AL');
+      final d2 = r.events.where((e) => e.at.day == 18).toList();
+      expect(d2[1].at, DateTime.utc(2026, 2, 18, 9)); // 9:00 Break, after 08:00
+      expect(d2[1].label, 'BREAK');
+      expect(d2.firstWhere((e) => e.at.hour == 13).label, 'PREDICTIVE SERVICES – (CONTINUED) — SPEAKER L');
+      expect(r.events.firstWhere((e) => e.label.startsWith('REGIONAL BREAKOUTS-CHECK')).label, 'REGIONAL BREAKOUTS-CHECK IN');
+      expect(r.events.firstWhere((e) => e.label.startsWith('FIREWISE')).label, 'FIREWISE — SPEAKER M/SPEAKER N');
+      expect(r.events.last.at, DateTime.utc(2026, 2, 19, 13));
+      expect(r.events.last.label, 'RX PORTAL INTRODUCTION (OPTIONAL)');
+      expect(r.events.every((e) => e.notes.isEmpty), isTrue);
+    });
+
     test('the built-in template reads cleanly', () {
       final r = parse(agendaTemplate);
       expect(r.skipped, isEmpty);
@@ -179,3 +201,55 @@ Day 2
     expect(File('web/agenda-template.txt').readAsStringSync(), agendaTemplate);
   });
 }
+
+// Structure of a real 3-day meeting agenda (names replaced). Lines with
+// only a non-breaking space separate the days, as pasted from Word.
+const _meeting = r'''February 17, 2026
+10:00 | Introduction – 15 min | Speaker A
+10:15 | State of the States – 45 min | Speaker B
+·         Minnesota and national perspectives
+11:00 | Administrative Updates – 45 min | Speaker C/Speaker A
+·         Business Management Manual/Rates
+·         Standards for Operations – Final Draft
+11:45 | Center Logistics Updates – 15 min | Speaker D
+12:00 Lunch
+13:00 | Training Program – 60 min | Speaker E
+14:00 | Center Updates – 30 min | Speaker F
+14:30 | Aviation – 90 min | Speaker G, et. Al
+·         Program Overview/Contracts
+·         Patrol
+·         UAS
+16:00 | Rx Burn Portal
+16:30 Adjourn
+ 
+February 18, 2026
+08:00 | Burning Permits – 60 min | Speaker H
+·         Permit System
+·         Training
+9:00 Break
+9:15 | Cache/Logistics – 45 min | Speaker I
+10:00 | Radio Communications – 30 min | Speaker J
+10:30 | Rural Fire Program/Agreements – 45 min | Speaker K, et. Al
+11:15 Break
+11:30 | Predictive Services – 60 min | Speaker L
+12:00 Lunch
+ 
+13:00 | Predictive Services – (Continued) | Speaker L
+13:30 | Regional Breakouts-Leaders Intent – 30 min | Speaker A
+14:00 | Region Breakouts – 120+ min | Region Specialists
+16:30 | Recap Regional Breakouts | Speaker A
+17:00 | Adjourn
+ 
+February 19, 2026
+08:00 | Regional Breakouts-Check in – 60 min?
+09:00 | Logistics/Equipment – 30 min | Speaker C
+·         Equipment Edition
+09:30 | Firewise – 15min | Speaker M/Speaker N
+·         Applications/Tools
+09:45 Break
+10:00 | Prevention – 30 min | Speaker O
+10:30 | Public Information – 30 min | Speaker P
+11:00 | Open Discussion and Final Comments – 60 min | Speaker B
+12:00 Lunch
+13:00 | Rx Portal Introduction (Optional)
+''';

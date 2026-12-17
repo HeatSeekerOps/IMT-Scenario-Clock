@@ -15,7 +15,10 @@
 //   * Times that go backwards on the same day move to the afternoon when
 //     written like 1:00 (12-hour style), else to the next day, so overnight
 //     operational periods (1800 ... 0200) work without dates.
+//   * Durations such as "– 45 min" are timing, not part of the name, and
+//     are dropped from it.
 // Lines without a time are skipped and listed, except date headings.
+// Bullet lines under an item (talking points) are listed as details.
 
 const agendaTemplate = '''# IMT Scenario Clock agenda. One event per line:
 #   DATE | TIME | ITEM | WHO
@@ -24,7 +27,8 @@ const agendaTemplate = '''# IMT Scenario Clock agenda. One event per line:
 #   3/4, 3/4/2027, Mar 4, Tuesday March 4, Tuesday.
 # - TIME is the start time: 0800, 08:00, 8:00 AM, 8am. A range such as
 #   0800-0830 uses the start.
-# - ITEM, WHO and any other cells become the event name.
+# - ITEM, WHO and any other cells become the event name. Durations
+#   such as "- 45 min" are left out of the name.
 # - Lines starting with # are ignored. Tab-separated rows (a table copied
 #   from Word or Excel) work too.
 Day 1
@@ -85,7 +89,7 @@ AgendaResult parseAgenda(String text, {required DateTime defaultDate, required D
       if (row.date != null) {
         curDate = row.date!; // a date heading
       } else {
-        skipped.add(AgendaSkip(i + 1, raw, 'no time'));
+        skipped.add(AgendaSkip(i + 1, raw, _bullet.hasMatch(raw) ? 'detail' : 'no time'));
       }
       continue;
     }
@@ -113,7 +117,8 @@ AgendaResult parseAgenda(String text, {required DateTime defaultDate, required D
     }
     prev = at;
 
-    var label = row.text.join(' — ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    var label = row.text.map(_dropDuration).where((x) => x.isNotEmpty).join(' — ');
+    label = label.replaceAll(RegExp(r'\s+'), ' ').trim();
     label = label.replaceFirst(RegExp(r'^[-–—:•*·,]+\s*'), '').trim();
     if (label.isEmpty) label = 'AGENDA ITEM';
     label = label.toUpperCase();
@@ -121,6 +126,19 @@ AgendaResult parseAgenda(String text, {required DateTime defaultDate, required D
     events.add(AgendaEvent(i + 1, at, label, notes));
   }
   return AgendaResult(events, skipped);
+}
+
+/// A bullet point line: "· text", "• text", "- text", "o text"...
+final _bullet = RegExp(r'^(?:[·•◦▪▫‣⁃●○■□*]|[-–—o](?=\s))');
+
+/// "Introduction – 15 min" -> "Introduction". Also "45 minutes", "60 min?",
+/// "120+ min", "(30 min)", "1 hr", "1.5 hours".
+String _dropDuration(String s) {
+  final out = s.replaceAll(
+      RegExp(r'\s*[-–—:,]?\s*\(?\s*\d+(?:\.\d+)?\s*\+?\s*(?:minutes?|mins?|hours?|hrs?)\.?\s*\??\s*\)?(?=\s|$|[,;|])',
+          caseSensitive: false),
+      '');
+  return out.replaceFirst(RegExp(r'[\s\-–—:,]+$'), '').trim();
 }
 
 // ------------------------------------------------------------------- rows
