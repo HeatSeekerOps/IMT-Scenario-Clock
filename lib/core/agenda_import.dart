@@ -201,7 +201,7 @@ final _timeRe = RegExp(
 /// Reads a time or time range such as "0800", "8:00 AM", "8am", "noon",
 /// "0800-0830", "8:00 - 9:30 PM", "1300 hrs". Returns the start, or null.
 AgendaTime? parseAgendaTime(String s) {
-  var t = s.trim().toLowerCase().replaceAll(RegExp('[–—]'), '-');
+  final t = s.trim().toLowerCase().replaceAll(RegExp('[–—]'), '-');
   if (t.isEmpty) return null;
   final parts = t.split(RegExp(r'\s*(?:-|\bto\b|\buntil\b)\s*'));
   if (parts.length > 2) return null;

@@ -96,7 +96,7 @@ Day 2
       expect(r.events.map((e) => e.at), [at(1, 8), at(1, 8, 30), at(2, 8)]);
       expect(r.events.map((e) => e.label), ['WELCOME — SMITH', 'UNIT 1: ICS REVIEW — JONES', 'EXERCISE BRIEFING — LEE']);
       expect(r.skipped.single.reason, 'no time'); // the header row
-      expect(r.skipped.single.line, 3);
+      expect(r.skipped.single.line, 2); // a ''' string drops its first newline
     });
 
     test('rows without dates use the default date', () {
