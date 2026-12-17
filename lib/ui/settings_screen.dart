@@ -7,6 +7,7 @@ import '../core/app_info.dart';
 import '../core/format.dart';
 import '../services/desktop_share.dart';
 import '../state/clock_controller.dart';
+import 'agenda_import_dialog.dart';
 import 'sheets.dart';
 import 'theme.dart';
 
@@ -253,6 +254,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 leading: Icon(Icons.add_alarm, color: Palette.amber),
                 title: Text('Add scenario event'),
                 onTap: () => editEventDialog(context, c, null),
+              ),
+              ListTile(
+                leading: Icon(Icons.content_paste_go, color: Palette.amber),
+                title: Text('Paste agenda…'),
+                subtitle: Text('Make events from a copied agenda or table, with a preview first'),
+                onTap: () => showAgendaImport(context, c),
               ),
                   ]),
                 ),

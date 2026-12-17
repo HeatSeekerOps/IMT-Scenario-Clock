@@ -90,6 +90,22 @@ assets/        bundled Excel workbook
 store/         store listing text, privacy policy, declarations, graphics, PUBLISHING.md
 ```
 
+## Pasting an agenda
+
+Setup → Scenario events → **Paste agenda…** turns a copied agenda into scenario
+events, with a preview before anything is added. One event per line:
+
+```
+DATE | TIME | ITEM | WHO
+```
+
+Only the time is required. Rows without a date use the date above them, and a
+line with only a date (such as `Day 2` or `Tuesday, March 4`) starts a new day.
+A range such as `0800-0830` uses its start. Everything that is not the date or
+time becomes the event name. Tables copied from Word or Excel (tab-separated)
+work too. The template is in the app (COPY TEMPLATE) and in
+[`web/agenda-template.txt`](web/agenda-template.txt).
+
 ## Support
 
 Questions or problems: support@droppointone.com

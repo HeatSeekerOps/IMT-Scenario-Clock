@@ -152,6 +152,21 @@ class _QrBox extends StatelessWidget {
     // scan off a projector.
     final ecl = data.length < 700 ? QrErrorCorrectLevel.M : QrErrorCorrectLevel.L;
     final check = QrValidator.validate(data: data, version: QrVersions.auto, errorCorrectionLevel: ecl);
+    if (!check.isValid) {
+      return AspectRatio(
+        aspectRatio: 1,
+        child: Container(
+          color: Colors.white,
+          padding: EdgeInsets.all(16),
+          alignment: Alignment.center,
+          child: Text(
+            'Too much to fit in a QR code. Remove some scenario events or shorten their names.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
+    }
     final modules = check.qrCode?.moduleCount ?? 57;
     return AspectRatio(
       aspectRatio: 1,
