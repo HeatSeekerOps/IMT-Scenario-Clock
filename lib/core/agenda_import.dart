@@ -16,7 +16,8 @@
 //     written like 1:00 (12-hour style), else to the next day, so overnight
 //     operational periods (1800 ... 0200) work without dates.
 //   * Durations such as "– 45 min" are timing, not part of the name, and
-//     are dropped from it.
+//     are dropped from it, as are phone numbers (they would fill the
+//     name and travel in every join QR code).
 // Lines without a time are skipped and listed, except date headings.
 // Bullet lines under an item (talking points) are listed as details.
 
@@ -28,7 +29,7 @@ const agendaTemplate = '''# IMT Scenario Clock agenda. One event per line:
 # - TIME is the start time: 0800, 08:00, 8:00 AM, 8am. A range such as
 #   0800-0830 uses the start.
 # - ITEM, WHO and any other cells become the event name. Durations
-#   such as "- 45 min" are left out of the name.
+#   such as "- 45 min" and phone numbers are left out of the name.
 # - Lines starting with # are ignored. Tab-separated rows (a table copied
 #   from Word or Excel) work too.
 Day 1
@@ -117,7 +118,7 @@ AgendaResult parseAgenda(String text, {required DateTime defaultDate, required D
     }
     prev = at;
 
-    var label = row.text.map(_dropDuration).where((x) => x.isNotEmpty).join(' — ');
+    var label = row.text.map(_tidyCell).where((x) => x.isNotEmpty).join(' — ');
     label = label.replaceAll(RegExp(r'\s+'), ' ').trim();
     label = label.replaceFirst(RegExp(r'^[-–—:•*·,]+\s*'), '').trim();
     if (label.isEmpty) label = 'AGENDA ITEM';
@@ -130,6 +131,11 @@ AgendaResult parseAgenda(String text, {required DateTime defaultDate, required D
 
 /// A bullet point line: "· text", "• text", "- text", "o text"...
 final _bullet = RegExp(r'^(?:[·•◦▪▫‣⁃●○■□*]|[-–—o](?=\s))');
+
+/// Cell text for an event name: no durations or phone numbers.
+String _tidyCell(String s) => _dropDuration(s
+    .replaceAll(RegExp(r'\(?\b\d{3}\)?[\s.\-]?\d{3}[\s.\-]\d{4}\b\)?'), '')
+    .replaceAll(RegExp(r'\(\s*\)'), ''));
 
 /// "Introduction – 15 min" -> "Introduction". Also "45 minutes", "60 min?",
 /// "120+ min", "(30 min)", "1 hr", "1.5 hours".

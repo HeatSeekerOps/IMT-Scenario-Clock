@@ -6,7 +6,7 @@
 # - TIME is the start time: 0800, 08:00, 8:00 AM, 8am. A range such as
 #   0800-0830 uses the start.
 # - ITEM, WHO and any other cells become the event name. Durations
-#   such as "- 45 min" are left out of the name.
+#   such as "- 45 min" and phone numbers are left out of the name.
 # - Lines starting with # are ignored. Tab-separated rows (a table copied
 #   from Word or Excel) work too.
 Day 1

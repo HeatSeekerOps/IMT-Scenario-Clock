@@ -187,6 +187,22 @@ Day 2
       expect(r.events.every((e) => e.notes.isEmpty), isTrue);
     });
 
+    test('a course schedule copied from Word tables: tabs, "to" ranges, phone numbers', () {
+      final r = parse(_course);
+      expect(r.skipped, isEmpty);
+      expect(r.events.length, 21);
+      expect({for (final e in r.events) e.at.day}, {5, 6, 7, 8});
+      expect(r.events.first.at, DateTime.utc(2017, 6, 5, 8));
+      expect(r.events.first.label, 'UNIT 0 – INTRODUCTION — INSTRUCTOR A');
+      expect(r.events[3].label, 'LUNCH');
+      expect(r.events[4].label, 'UNIT 4 – BASIC WEATHER PROCESSES — INSTRUCTOR C');
+      expect(r.events.every((e) => !RegExp(r'\d{3}\.\d{3}').hasMatch(e.label)), isTrue);
+      expect(r.events.every((e) => e.label.length <= agendaMaxLabel), isTrue);
+      expect(r.events.last.at, DateTime.utc(2017, 6, 8, 14, 30));
+      expect(r.events.last.label, 'FINAL EXAM (LEAD INSTRUCTOR) — INSTRUCTOR A / INSTRUCTOR H');
+      expect(r.events.every((e) => e.notes.isEmpty), isTrue);
+    });
+
     test('the built-in template reads cleanly', () {
       final r = parse(agendaTemplate);
       expect(r.skipped, isEmpty);
@@ -252,4 +268,32 @@ February 19, 2026
 11:00 | Open Discussion and Final Comments – 60 min | Speaker B
 12:00 Lunch
 13:00 | Rx Portal Introduction (Optional)
+''';
+
+// A course schedule copied from Word tables (names and numbers replaced).
+const _course = '''Monday, June 05, 2017
+08:00 to 09:15\tUnit 0 – Introduction\tInstructor A (555.244.0175)
+09:15 to 10:30\tUnit 1 – The Fire Environment \tInstructor B  (555.395.0130)
+10:30 to 12:00\tUnit 2 – Topographic Influences on Wildland Fire Behavior \tInstructor B  
+12:00 to 13:00\tLUNCH\t
+13:00 to 15:00\tUnit 4 – Basic Weather Processes \tInstructor C (555.740.0192\t
+15:00 to 16:30\tUnit 5 – Temperature and Humidity Relationships \tInstructor C 
+Tuesday, June 06, 2017
+08:00 to 10:30\tUnit 6 – Atmospheric Stability \tInstructor D\t
+10:30 to 12:00\tUnit 7 – Wind Systems \tInstructor D\t
+12:00 to 13:00\tLUNCH\t
+13:00 to 15:00\tUpper Air Observations demonstration\tInstructor D / Instructor C
+15:00 to 16:30\tUnit 9 – Observing the Weather Review (Field Exercises with Units 4-7)\t Instructor E  (555.206.0143)
+Wednesday, June 07, 2017
+08:00 to 09:30\tUnit 3 – Fuels\tInstructor F  (555.304.0177)
+09:30 to 10:45\tUnit 8 – Keeping Current with the Weather\tInstructor E  
+10:45 to 12:00\tUnit 10 – Fuel Moisture\tInstructor G  (555.766.0125)
+12:00 to 13:00\tLUNCH\t
+13:00 to 14:30\tUnit 10 – Fuel Moisture (cont’d)\tInstructor G  
+14:30 to 16:30\tUnit 11 – Extreme Fire Behavior \tInstructor F
+Thursday, June 08, 2017
+08:00 to 12:00\tUnit 12 – Gauging Fire Behavior and Guiding Fireline Decisions using CFFDRS\tInstructor A
+12:00 to 13:00\tLUNCH\t
+13:00 to 14:30\tUnit 12 – Gauging Fire Behavior and Guiding Fireline Decisions using CFFDRS (cont.)\tInstructor A
+14:30 to 16:30\tFinal Exam (Lead Instructor)\tInstructor A / Instructor H
 ''';
