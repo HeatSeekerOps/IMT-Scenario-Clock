@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Base = the folder this page is served from, so the app runs from any
+       subfolder (e.g. /scenario-clock/ or inside the WordPress plugin). -->
+  <script>document.write('<base href="' + location.pathname.replace(/[^\/]*$/, '') + '">');</script>
+  <!-- Join link (#IMTC1....): keep the code for the app, then take it out of
+       the address bar so the app's router never sees it and reloads don't re-join.
+       The part after # is never sent to the web server. -->
+  <script>
+    (function () {
+      var h = location.hash, i = h.indexOf('IMTC1.');
+      if (i < 0) return;
+      window.imtJoin = h.slice(i);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scenario clock, stopwatch and countdown timers for incident management team courses and exercises.">
+  <meta name="theme-color" content="#0A1628">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Scenario Clock">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>IMT Scenario Clock</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0A1628; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 14px; color: #8FA3BF; font: 600 16px/1.4 system-ui, sans-serif;
+      letter-spacing: .08em; text-align: center; padding: 0 24px; }
+    #loading .bar { width: min(320px, 70vw); height: 6px; border-radius: 3px; background: #1B2A44; overflow: hidden; }
+    #loading .fill { height: 100%; width: 0; background: #F2A900; border-radius: 3px; transition: width .3s ease-out; }
+    #loading .step { font-size: 12px; font-weight: 500; color: #6B7F9C; letter-spacing: .06em; min-height: 1.4em; }
+    #loading .hint { font-size: 12px; font-weight: 500; color: #6B7F9C; letter-spacing: .02em; max-width: 340px;
+      visibility: hidden; }
+  </style>
+</head>
+<body>
+  <div id="loading" role="progressbar" aria-label="Loading scenario clock" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div>LOADING SCENARIO CLOCK…</div>
+    <div class="bar"><div class="fill"></div></div>
+    <div class="step">Downloading the app</div>
+    <div class="hint">This is taking longer than usual. Check the connection, or reload the page.</div>
+  </div>
+  <script>
+    // Staged progress for the loading screen. Flutter can't report download
+    // bytes, so each startup stage has a target and the bar eases toward it,
+    // jumping ahead as each stage really finishes. The app removes #loading
+    // once it is running.
+    (function () {
+      var el = document.getElementById('loading');
+      if (!el) return;
+      var fill = el.querySelector('.fill'), step = el.querySelector('.step'), hint = el.querySelector('.hint');
+      var stages = [
+        { at: 0,  to: 60, text: 'Downloading the app' },
+        { at: 60, to: 90, text: 'Starting the display engine' },
+        { at: 90, to: 99, text: 'Opening the clock' }
+      ];
+      var stage = 0, pct = 0;
+      function draw() {
+        fill.style.width = pct.toFixed(1) + '%';
+        el.setAttribute('aria-valuenow', Math.round(pct));
+      }
+      var timer = setInterval(function () {
+        var s = stages[stage];
+        pct += (s.to - pct) * 0.04; // eases toward the stage target, never past it
+        draw();
+      }, 100);
+      var errors = [], failed = false;
+      function errText(err) {
+        var m = err && (err.message || err.reason || err) || 'unknown error';
+        if (m && m.message) m = m.message;
+        return String(m).slice(0, 200);
+      }
+      function details() {
+        return errors.length ? ' Details: ' + errors.slice(0, 3).join(' | ') : '';
+      }
+      setTimeout(function () {
+        if (failed) return;
+        hint.textContent = 'This is taking longer than usual. Check the connection, or reload the page.' + details();
+        hint.style.visibility = 'visible';
+      }, 20000);
+      window.imtLoading = {
+        step: function (i) {
+          if (failed || i <= stage || i >= stages.length) return;
+          stage = i;
+          pct = Math.max(pct, stages[i].at);
+          step.textContent = stages[i].text;
+          draw();
+        },
+        done: function () {
+          clearInterval(timer);
+          pct = 100;
+          draw();
+        },
+        // Something went wrong: keep it for the details line.
+        note: function (err) {
+          if (errors.length < 10) errors.push(errText(err));
+        },
+        // Startup failed: stop the bar and say why, so it can be reported.
+        fail: function (err) {
+          if (!document.getElementById('loading')) return; // app already running
+          failed = true;
+          clearInterval(timer);
+          fill.style.background = '#DA3633';
+          step.textContent = 'Could not start: ' + errText(err);
+          hint.textContent = 'Reload the page to try again. If it keeps failing, send this message to the site owner.' + details();
+          hint.style.visibility = 'visible';
+        }
+      };
+      // Errors before the app runs are kept and shown with the slow-load note;
+      // a failed startup (flutter_bootstrap.js) shows them at once.
+      window.addEventListener('error', function (e) {
+        window.imtLoading.note(e.error || e.message || ('could not load ' + ((e.target && (e.target.src || e.target.href)) || 'a file')));
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) { window.imtLoading.note(e.reason); });
+    })();
+  </script>
+  <script>
+    // Pick up a new build without a hard refresh. Flutter's service worker
+    // keeps a copy of the app so it opens fast and offline; after an update
+    // the first load can still come from that copy. When the new worker takes
+    // over (a "controllerchange" soon after the page opens), reload once so the
+    // new build shows. The clock's state is saved, so a reload loses nothing.
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      var hadWorker = !!navigator.serviceWorker.controller;
+      var openedAt = Date.now();
+      var KEY = 'imtUpdateReload';
+      var last = 0;
+      try { last = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
+      if (last && Date.now() - last < 60000) {
+        var step = document.querySelector('#loading .step');
+        if (step) step.textContent = 'Loading the updated version';
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        // First visit: nothing stale. Late in a session: wait for the next
+        // visit rather than reload under someone's hands. And never loop.
+        if (!hadWorker || Date.now() - openedAt > 30000) return;
+        if (last && Date.now() - last < 60000) return;
+        try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+        location.reload();
+      });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

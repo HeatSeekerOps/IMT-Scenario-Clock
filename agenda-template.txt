@@ -1,0 +1,19 @@
+# IMT Scenario Clock agenda. One event per line:
+#   DATE | TIME | ITEM | WHO
+# - DATE is optional. Rows without one use the date above them.
+#   A line with only a date starts a new day. Dates: Day 2, 2027-03-04,
+#   3/4, 3/4/2027, Mar 4, Tuesday March 4, Tuesday.
+# - TIME is the start time: 0800, 08:00, 8:00 AM, 8am. A range such as
+#   0800-0830 uses the start.
+# - ITEM, WHO and any other cells become the event name. Durations
+#   such as "- 45 min" and phone numbers are left out of the name.
+# - Lines starting with # are ignored. Tab-separated rows (a table copied
+#   from Word or Excel) work too.
+Day 1
+0800 | Welcome and introductions | Course coordinator
+0830-1000 | Unit 1: ICS review | Lead instructor
+1000 | Break
+1015 | Unit 2: Planning P | Planning cadre
+Day 2
+0800 | Exercise briefing | Exercise controller
+0900 | Exercise starts | All
