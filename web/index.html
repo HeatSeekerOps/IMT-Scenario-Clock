@@ -121,6 +121,33 @@
       window.addEventListener('unhandledrejection', function (e) { window.imtLoading.note(e.reason); });
     })();
   </script>
+  <script>
+    // Pick up a new build without a hard refresh. Flutter's service worker
+    // keeps a copy of the app so it opens fast and offline; after an update
+    // the first load can still come from that copy. When the new worker takes
+    // over (a "controllerchange" soon after the page opens), reload once so the
+    // new build shows. The clock's state is saved, so a reload loses nothing.
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      var hadWorker = !!navigator.serviceWorker.controller;
+      var openedAt = Date.now();
+      var KEY = 'imtUpdateReload';
+      var last = 0;
+      try { last = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
+      if (last && Date.now() - last < 60000) {
+        var step = document.querySelector('#loading .step');
+        if (step) step.textContent = 'Loading the updated version';
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        // First visit: nothing stale. Late in a session: wait for the next
+        // visit rather than reload under someone's hands. And never loop.
+        if (!hadWorker || Date.now() - openedAt > 30000) return;
+        if (last && Date.now() - last < 60000) return;
+        try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+        location.reload();
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
