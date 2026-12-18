@@ -4,7 +4,7 @@ Tags: clock, timer, countdown, training, exercise
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: Apache-2.0
 License URI: https://www.apache.org/licenses/LICENSE-2.0
 
@@ -38,6 +38,9 @@ The web clock corrects the browser's clock against this server. Keep the server 
 Email support@droppointone.com.
 
 == Changelog ==
+
+= 1.2.1 =
+* After an update the clock reloads itself once to show the new version, so a hard refresh (Ctrl+Shift+R) is no longer needed.
 
 = 1.2.0 =
 * Paste agenda: Setup > Scenario events > Paste agenda... turns a copied agenda (DATE | TIME | ITEM | WHO, or a table from Word or Excel) into scenario events, with a preview first. Template: app/agenda-template.txt.
