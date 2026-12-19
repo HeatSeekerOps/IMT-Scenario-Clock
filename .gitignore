@@ -39,3 +39,18 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Signing keys and secrets: never commit (CI reads them from repository secrets)
+key.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
